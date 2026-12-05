@@ -357,7 +357,7 @@ t_{bit}=1/106000\approx9.434\ \mu s
 
 A 7-byte UID requires two ISO 14443-A cascade levels. A simplified raw exchange estimate for REQA/ATQA plus two anticollision/select levels is approximately 205 transmitted/received bits when byte parity is included, or about 1.93 ms of raw bit time. This excludes parity/framing details, frame-delay times, reader command overhead, RF settling, software scheduling, and timeout handling.
 
-Use **4 ms per antenna as an initial firmware timing budget**, not as a guaranteed datasheet timing:
+Use **5 ms per antenna as a conservative initial firmware timing budget**, not as a guaranteed datasheet timing:
 
 \[
 64\times4\ ms=256\ ms
@@ -373,7 +373,24 @@ f_{full\ board}=1/0.256\approx3.91\ Hz
 | 4 ms | 256 ms | 3.91 Hz |
 | 5 ms | 320 ms | 3.13 Hz |
 
-The 4 ms target is a reasonable first software target for a chessboard because piece placement changes do not require video-rate sensing. Firmware should timestamp each square, reject transient reads, and prioritize re-scanning squares that changed. If real tag transactions or empty-square timeouts exceed the budget, the scan rate must be adjusted from measurements.
+The 5 ms target is a reasonable conservative first software target for a chessboard because piece placement changes do not require video-rate sensing. Firmware should timestamp each square, reject transient reads, and prioritize re-scanning squares that changed. If real tag transactions or empty-square timeouts exceed the budget, the scan rate must be adjusted from measurements.
+
+
+### Switch-gate transition allowance
+
+The DMN10H700S datasheet lists typical total gate charge of 4.6 nC at 10 V. With the AN6121 reference R1 of 620 kΩ and a C+ rail near 11.2 V, a first-order pull-up current is:
+
+\\[
+I_{gate}\approx11.2/620k=18.1\\ \mu A
+\\]
+
+Charging two RFO switch gates (2 × 4.6 nC) through that current takes approximately:
+
+\\[
+t\approx9.2nC/18.1\\ \mu A=0.51\\ ms
+\\]
+
+If four MOSFET gates share that slow pull-up path, the estimate doubles to about 1.02 ms. The actual gate network must be read from the final AN6121 branch schematic; this is a conservative timing allowance, not a measured switching time. The 5 ms per-antenna budget leaves room for this gate transition, the approximately 1.93 ms raw 7-byte UID exchange, frame delays, reader command overhead, and timeout handling.
 
 A resonator's amplitude ring-down time constant is approximately \(\tau=Q/(\pi f)\). At 13.56 MHz and the NFC-A 106 kbit/s maximum-Q limit of 41, \(5\tau\approx4.8\ \mu s\). This suggests a few microseconds of RF settling can be a starting point, but switch transient behavior and field recovery must be checked on the complete branch network.
 
