@@ -136,7 +136,7 @@ C_{ideal}\approx205\ pF\quad\text{at }13.56\ MHz
 
 The approximate four-turn copper path is 0.349 m. With 0.6 mm width and 35 µm copper, the estimated DC resistance is approximately 0.286 Ω. The DC-only Q ratio is approximately 199; actual RF Q will be lower and must be measured/modelled as described in AN5276.
 
-**Why this is the leading layout candidate:** the 5 mm border can hold a compact row of the five SOT-23 branch MOSFETs and their passives along one side of each square, while the 26 mm loop remains larger than a nominal 20 mm piece-tag antenna. This is a geometric packing result, not proof of RF read range. The exact branch placement, coil-to-tag coupling, neighboring coil coupling, and field uniformity still need simulation and first-article verification.
+**Why this is the leading layout candidate:** the 5 mm border can hold a compact row of the five SOT-23 branch MOSFETs and their passives along one side of each square, while the 26 mm loop can be paired with a nominal 20 mm tag-coil study case. The actual tag inlay size has not been selected. This is a geometric packing result, not proof of RF read range. The exact branch placement, coil-to-tag coupling, neighboring coil coupling, and field uniformity still need simulation and first-article verification.
 
 The 32 mm / 18.4 mm / 0.8 mm-trace geometry remains an alternate with approximately 681 nH, but its 2 mm cell border makes the switch-component placement much less practical. It is not the preferred layout direction unless the switch network is moved to a different region/layer and RF impact is proven.
 
