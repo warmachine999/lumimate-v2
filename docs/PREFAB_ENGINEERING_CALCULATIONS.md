@@ -442,15 +442,15 @@ The 5 ms target is a reasonable conservative first software target for a chessbo
 
 The DMN10H700S datasheet lists typical total gate charge of 4.6 nC at 10 V. With the AN6121 reference R1 of 620 kΩ and a C+ rail near 11.2 V, a first-order pull-up current is:
 
-\\[
+\[
 I_{gate}\approx11.2/620k=18.1\\ \mu A
-\\]
+\]
 
 Charging two RFO switch gates (2 × 4.6 nC) through that current takes approximately:
 
-\\[
+\[
 t\approx9.2nC/18.1\\ \mu A=0.51\\ ms
-\\]
+\]
 
 If four MOSFET gates share that slow pull-up path, the estimate doubles to about 1.02 ms. The actual gate network must be read from the final AN6121 branch schematic; this is a conservative timing allowance, not a measured switching time. The 5 ms per-antenna budget leaves room for this gate transition, the approximately 1.93 ms raw 7-byte UID exchange, frame delays, reader command overhead, and timeout handling.
 
