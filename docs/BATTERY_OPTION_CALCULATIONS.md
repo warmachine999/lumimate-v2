@@ -1,97 +1,87 @@
-# LumiMate V2 — Optional Battery Power Calculations
+# LumiMate V2 — Battery and 5 V USB-C Power-Path Study
 
-**Status:** Optional power-path study. Battery is not yet approved or frozen. Use a certified protected battery pack; do not design around loose, unprotected cells.
+**Fixed input requirement:** USB-C VBUS is 5 V only. No 9 V/12 V USB-PD.
 
-## 1. Why a 2S pack is the leading option
+## 1. Required behaviour
 
-The 5 V rail is budgeted for 4 A (20 W). A single-cell battery would need a high boost ratio and very high input current near its low-voltage limit. A 2S lithium-ion pack is a better match for a 5 V / 4 A board because its voltage stays above the 5 V rail over most of its usable range.
+- USB-C is the preferred power source.
+- The charger/power-path IC powers the system and charges the battery when input power is available.
+- If the board load exceeds the USB source's safe limit, the battery automatically supplements the system.
+- When USB-C is removed, the battery continues powering the system without resetting the ESP32.
+- Firmware limits LED brightness according to available source current, battery condition and temperature.
 
-Study assumptions:
-- 2S lithium-ion pack.
-- 7.4 V nominal, 8.4 V full.
-- 6.0 V low operating point for calculation.
-- 3.0 Ah example capacity.
-- Certified pack with integrated BMS, cell balancing, over-current/short-circuit/over-voltage/under-voltage protection, and temperature sensing.
+## 2. Preferred architecture
 
-These are design assumptions, not a selected battery SKU.
+- **TI BQ25792**: 5 V-compatible 1–4 cell buck-boost charger with NVDC power path and battery supplement mode.
+- **Protected 2S Li-ion pack**: 7.4 V nominal / 8.4 V full, with integrated BMS, balancing and temperature sensing.
+- **TI TPS543620**: 4–18 V input, 6 A class synchronous buck, converting the BQ25792 SYS rail to the board's 5 V rail.
+- **TI TUSB320LAI**: detects Type-C default, 1.5 A and 3 A current advertisement without negotiating a higher voltage.
+- 5 V VBUS input protection, current sensing, fuse and thermal monitoring are required.
 
-## 2. Battery current
+The BQ25792 supports legacy 5 V USB input and automatically uses battery supplement mode when the system load exceeds the input source rating. The SYS rail follows the battery voltage when appropriate; the TPS543620 then maintains the 5 V system rail.
 
-At a 20 W 5 V system load and 90% conversion efficiency:
+## 3. USB input power limits
+
+| Source capability | Maximum nominal input power |
+|---:|---:|
+| 5 V / 0.5 A | 2.5 W |
+| 5 V / 0.9 A | 4.5 W |
+| 5 V / 1.5 A | 7.5 W |
+| 5 V / 3.0 A | 15.0 W |
+
+These are source ceilings, before conversion losses. The device must detect or conservatively limit the input current. A laptop port may offer less power than a power bank.
+
+## 4. LED load
+
+The current WS2812B-MINI-V6 candidate is rated up to 12 mA per colour channel.
 
 \[
-P_{battery}=20/0.90=22.22\ W
+I_{LED}=64\times3\times12\ mA=2.304\ A
 \]
-
-At 7.4 V nominal:
 
 \[
-I_{battery}=22.22/7.4=3.00\ A
+P_{LED}=5\ V\times2.304\ A=11.52\ W
 \]
 
-At 6.0 V low operating point:
+At 90% conversion efficiency, a 5 V / 3 A source supplies about 13.5 W of downstream power. After full-white LEDs, only about 1.98 W remains for the ESP32, NFC, storage and other loads. Therefore full-white operation at 100% brightness cannot be promised from every 5 V source; the battery may supplement and firmware must enforce a safe power budget.
+
+## 5. Battery-side sizing example
+
+For a 20 W 5 V rail and 90% buck efficiency:
 
 \[
-I_{battery}=22.22/6.0=3.70\ A
+P_{SYS}=20/0.90=22.22\ W
 \]
 
-With 25% current margin:
+At a conservative 6.0 V 2S SYS/battery point:
+
+\[
+I_{SYS}=22.22/6.0=3.70\ A
+\]
+
+With 25% margin:
 
 \[
 I_{design}=3.70\times1.25=4.63\ A
 \]
 
-A protected 2S pack and BMS rated for at least 5 A continuous is the minimum candidate; 6 A continuous provides more margin. The actual pack's temperature, wiring, connector, and discharge ratings must be checked.
+This suggests a protected 2S pack/BMS and interconnect rated for at least 5 A continuous, with 6 A as a preliminary target. Exact pack capacity, discharge rating, dimensions, fuse and connector must be chosen from a real battery datasheet. The earlier 3 Ah capacity is only an example and is not selected.
 
-## 3. Runtime examples
+## 6. Runtime example only
 
-Nominal pack energy:
+A hypothetical 2S, 3 Ah pack has nominal energy:
 
 \[
 E=7.4\ V\times3.0\ Ah=22.2\ Wh
 \]
 
-Using 80% of nominal energy as a conservative usable-energy estimate gives 17.76 Wh.
+At 80% usable energy, estimated usable energy is 17.76 Wh. Runtime is approximately 0.89 h at 20 W or 1.83 h at 9.68 W. These are simplified estimates, not a guaranteed runtime; actual results depend on the selected pack, temperature, ageing, efficiency and LED brightness.
 
-| Operating case | Approximate system power | Estimated runtime |
-|---|---:|---:|
-| Full theoretical LED output plus logic | 20.0 W | 0.89 h |
-| 50% LED brightness plus logic | 9.68 W | 1.83 h |
-| 25% LED brightness plus logic | 6.80 W | 2.61 h |
+## 7. Open calculations before schematic freeze
 
-These are estimates, not guaranteed runtimes. Actual runtime depends on battery quality, temperature, age, LED patterns, NFC duty cycle, Wi-Fi activity, and conversion efficiency.
-
-## 4. USB-C charging while operating
-
-A 9 V / 3 A USB-C PD source provides 27 W at the connector. At 90% conversion efficiency, approximately 24.3 W is available to the system and charging path.
-
-- At 20 W system load, about 4.3 W remains for charging. After charger losses, this is roughly 0.46 A into an 8.4 V battery.
-- At 9.68 W system load, about 14.6 W remains before charger losses, or approximately 1.57 A at 8.4 V after a 90% charging-efficiency assumption.
-
-The charge current must be dynamically limited so the USB-C source is not overloaded. Full-white LED operation while charging will charge the battery slowly.
-
-## 5. Charger/power-path candidate
-
-**TI BQ25792** is a leading charger candidate:
-- 1–4 series-cell Li-ion/Li-polymer support.
-- 3.6–24 V input operating range.
-- 5 A maximum charge-current capability.
-- Up to 3.3 A input-current limit.
-- NVDC power-path management and battery supplement mode.
-- Integrated ADC for battery/system voltage, current, and temperature monitoring.
-- 29-pin 4 × 4 mm QFN.
-
-Pair it with the STUSB4500 for the 9 V USB-C PD sink contract. BQ25792 does not replace the USB-C PD sink controller. The BQ25792's 2S battery voltage regulation target is 8.4 V; charge current should be configured to match the chosen pack's datasheet.
-
-The TPS543620 5 V buck can be supplied from the BQ25792 SYS output, which tracks the 2S battery/system voltage. Its 4–18 V input range covers the 2S operating range.
-
-## 6. Battery safety and open decisions
-
-- Use a certified protected 2S pack with cell balancing and temperature sensing.
-- Do not bypass the pack's protection circuit.
-- Include a correctly rated battery connector, fuse/protection, NTC connection, and a safe service/disconnect method.
-- Verify the BQ25792 charge profile against the exact battery manufacturer's limits.
-- Verify thermal rise during simultaneous full system load and charging.
-- Battery capacity, pack dimensions, runtime target, and charge-time target are not yet specified. The 3 Ah pack is only a sizing example.
-
-The battery architecture remains optional until the project owner confirms that an internal rechargeable battery is required.
+- Confirm the exact BQ25792 2S configuration, minimum SYS setting, charge current and input-current limit.
+- Select a real protected 2S battery pack and verify BMS, balancing and NTC requirements.
+- Calculate TPS543620 inductor, ripple current, output capacitors, current limit, compensation and thermal rise.
+- Calculate USB-C input protection, current sensing and connector/fuse ratings.
+- Verify USB source transitions and battery supplement under worst-case LED load.
+- Define LED current limiting for default, 1.5 A and 3 A Type-C sources.
