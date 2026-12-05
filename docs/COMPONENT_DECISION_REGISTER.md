@@ -145,3 +145,12 @@ The detailed, sourced NFC component list is maintained in [NFC_DESIGN_DECISION.m
 - MicroSD ESD: **TI TPD4E05U06DQAR**, four low-capacitance channels for SPI signals. The part is active but TI currently lists it out of stock; confirm a source or select an equivalent before BOM freeze.
 
 These are candidates pending schematic-level pinout, protection, footprint, and sourcing checks. See docs/PREFAB_ENGINEERING_CALCULATIONS.md.
+
+
+## Optional battery path (not frozen)
+
+- Battery concept: protected 2S Li-ion pack, 7.4 V nominal / 8.4 V full, with integrated BMS, cell balancing, and temperature sensing.
+- Example sizing: 3 Ah pack (22.2 Wh nominal); 80% usable-energy estimate gives about 0.89 h at 20 W full load or 1.83 h at the 50%-LED study load.
+- Charger/power-path candidate: **TI BQ25792**, 1–4 cell buck-boost charger with 5 A charge capability and NVDC power path. Pair with STUSB4500 for USB-C PD negotiation.
+- Pack/BMS continuous rating should be at least 5 A; 6 A is the preferred margin target for the 2S example.
+- No battery SKU or charger circuit is approved until the user confirms an internal rechargeable battery and the pack's actual datasheet is selected.
