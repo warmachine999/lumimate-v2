@@ -347,6 +347,25 @@ Leading support candidates:
 - Feedback divider: 82 kΩ / 10 kΩ, 1%, subject to final feedback-current and tolerance review.
 - INH must never float. Tie it to VIN for always-on operation, or drive it from a defined logic signal if firmware-controlled shutdown is desired.
 
+### 5.1.2 RFO MOSFET electrical stress and parasitics
+
+The Diodes Incorporated DMN10H700S reference device has:
+- 100 V drain-source rating and ±20 V gate-source rating.
+- Maximum RDS(on) about 0.9 Ω at the datasheet's 6 V gate test condition.
+- Typical gate charge 4.6 nC at 10 V.
+- Typical input capacitance 235 pF at VDS = 50 V.
+- Typical output capacitance 7 pF at VDS = 50 V.
+
+The two RFO switching MOSFETs in the selected antenna path contribute a first-pass series resistance of about:
+
+\[
+R_{path}\approx2\times0.9=1.8\ \Omega
+\]
+
+This resistance must be included in the antenna Q and matching model. The actual value at the operating RF voltage and gate drive differs from the datasheet test point.
+
+The 7 pF Coss value is specified at 50 V; it is nonlinear with drain voltage. Do not multiply 7 pF by 256 and assume that is the actual bus capacitance. Extract the complete Figure 7 topology using the transistor SPICE model and calculate the off-state network capacitance seen by RFO, including all 64 branches, the shared bus, and grounding MOSFET states. ST AN6121 explicitly warns that parasitic switch capacitance can create crosstalk and that unused antennas must be grounded/suppressed.
+
 ## 5.2 NFC scan-cycle software budget
 
 NFC-A at 106 kbit/s has a raw bit time of:
