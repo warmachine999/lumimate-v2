@@ -169,3 +169,5 @@ These external references are included for context only. LumiMate V2 is an indep
 - [NFC mutual-coupling model](docs/NFC_COUPLING_MODEL.md)
 
 - [Software timing and board-state budget](docs/SOFTWARE_TIMING_AND_STATE.md)
+
+- [Optional battery power calculations](docs/BATTERY_OPTION_CALCULATIONS.md)
