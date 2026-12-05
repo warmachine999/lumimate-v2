@@ -323,6 +323,19 @@ The 4 ms target is a reasonable first software target for a chessboard because p
 
 A resonator's amplitude ring-down time constant is approximately \(\tau=Q/(\pi f)\). At 13.56 MHz and the NFC-A 106 kbit/s maximum-Q limit of 41, \(5\tau\approx4.8\ \mu s\). This suggests a few microseconds of RF settling can be a starting point, but switch transient behavior and field recovery must be checked on the complete branch network.
 
+## 5.3 USB-C, programming, and MicroSD connector candidates
+
+| Function | Candidate | Check |
+|---|---|---|
+| USB-C receptacle | GCT **USB4105-GF-A** | 16-pin USB 2.0 top-mount receptacle; VBUS pins rated 5 A collectively, voltage rating 48 V. The 9 V / 3 A PD target is within connector rating. |
+| USB data ESD | TI **TPD2EUSB30DRTR** | Two low-capacitance channels, 0.7 pF typical, 5.5 V working voltage; use on USB D+ / D− only. Do not use the USBLC6-2 VBUS clamp directly on a 9 V PD VBUS rail. |
+| MicroSD socket | Molex **104031-0811** | Push-pull, 8 contacts, 1.42 mm height, card-detect switch; rated 0.5 A. |
+| MicroSD signal ESD | TI **TPD4E05U06DQAR** | Four channels, 0.5 pF typical, 5.5 V working voltage; candidate for SPI SCK/MOSI/MISO/CS protection. TI currently lists this exact orderable device as ACTIVE but out of stock, so confirm sourcing or select a second-source equivalent before BOM freeze. |
+
+USB-C D+ and D− duplicate pins must be joined correctly at the receptacle. CC1/CC2 go to the STUSB4500QTR. VBUS pins and ground pins must all be tied as specified by the connector drawing. The USB data ESD part belongs close to the receptacle, with a short ground return. The MicroSD ESD array belongs close to the card socket.
+
+The MicroSD uses SPI mode in the current pin plan, sharing SCK/MOSI/MISO with the ST25R3916B and using a separate CS. Start at 10 MHz or lower because the ST25R3916B SPI interface is specified up to 10 Mbit/s. Confirm that both devices release MISO when deselected and that the ST25R3916B interrupt-status errata workaround is observed.
+
 ## 6. Board-size and placement risks
 
 - The leading 26 mm coil envelope leaves a 5 mm border in each 36 mm cell and a 10 mm gap between neighboring coil envelopes.
