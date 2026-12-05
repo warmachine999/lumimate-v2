@@ -358,7 +358,7 @@ The TI 5 V application table recommends 2.2 µH for its 6 A design at 1 MHz. Wit
 I_{L,peak}\approx4.1+1.01/2=4.61\ A
 \]
 
-A candidate inductor is **Coilcraft XEL5050-222MEC**, 2.2 µH, 9.0 A RMS rating at 20 °C rise, and 6.9 A saturation current at 20% inductance drop. Its 10% drop current is 4.3 A, so inductance begins to fall slightly at the calculated 4.61 A peak; the 20% drop point remains above the normal peak. The inductor must still be checked against the regulator's current limit, temperature rise, and actual layout.
+A study candidate is **Coilcraft XEL5050-222MEC**, 2.2 µH. Its published 10% inductance-drop current is 4.3 A, which is below the calculated 4.61 A peak; therefore it is **not approved as the final inductor** for this load point. Its higher 20% drop current does not remove the need for margin. Select a 2.2 µH part whose saturation curve remains acceptable above the worst-case peak current and whose RMS/thermal rating is adequate at the actual PCB ambient. Recalculate if switching frequency, input range, output current, or ripple target changes.
 
 For a full LED load step of 2.304 A and a 3% 5 V droop allowance (150 mV), TI's transient-capacitance equation gives approximately 24.4 µF minimum. Its load-step-down equation gives approximately 6.4 µF, and its example loop-stability estimate gives approximately 14.1 µF. The load-step-up calculation is the governing one. Use **at least 100 µF effective output capacitance as a preliminary target**, plus distributed local capacitance near LED groups; select actual capacitors only after DC-bias derating, ripple-current, ESR, startup, and loop-stability checks.
 
