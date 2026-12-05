@@ -34,7 +34,7 @@ Battery:
 → protected 2S Li-ion pack with cell balancing and temperature sensor
 → BQ25792 BAT / BATP connections
 
-The BQ25792 automatically prioritizes adapter power and uses the battery to supplement load if the 5 V USB source cannot support it. With USB absent, SYS follows the battery/system voltage; the downstream buck regulator maintains the 5 V rail.
+The BQ25792 automatically prioritizes adapter power and uses the battery to supplement load if the 5 V USB source cannot support it. In 2S operation, SYS is not a fixed 5 V output: when the battery is above VSYSMIN it is normally near battery voltage (the datasheet gives a typical offset of about 200 mV in PWM when charging is disabled); when the battery is below VSYSMIN, the IC regulates SYS around VSYSMIN plus its specified offset. The downstream TPS543620 buck must therefore be designed for the complete SYS range, not for a fixed 7.4 V input.
 
 **Important:** TPS543620 accepts 4–18 V and is rated up to 6 A, so it is a suitable class of buck converter for a 2S SYS rail feeding 5 V. Its inductor, switching frequency, compensation/layout, output capacitors, current limit and thermal design still require calculation. A 6 A IC rating does not mean a design automatically delivers 6 A continuously.
 
@@ -117,7 +117,8 @@ The ST8R00 is not the main board power supply. It remains a separate small boost
 
 ## 8. Required design gates before schematic freeze
 
-- Confirm BQ25792 SYS behaviour and the 2S configuration from the datasheet.
+- Program and verify BQ25792 2S cell count, VSYSMIN, charge voltage/current, input-current limit, VINDPM, and thermal regulation from the datasheet and actual source capability.
+- Validate the battery-supplement transition and SYS voltage during charge enabled/disabled conditions.
 - Set a conservative 5 V USB current limit for default, 1.5 A and 3 A Type-C modes.
 - Verify legacy USB-A adapter detection if that cable type is intended.
 - Calculate TPS543620 inductor, ripple, output capacitors, current limit, compensation and thermal rise.
