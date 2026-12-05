@@ -174,3 +174,4 @@ These external references are included for context only. LumiMate V2 is an indep
 
 - [Corrected 5 V USB-C and battery power architecture](docs/POWER_ARCHITECTURE_USB5V.md)
 - [64-antenna NFC scaling decision](docs/NFC_64_ANTENNA_SCALING.md)
+- [Configurable hardware and solder-jumper strategy](docs/CONFIGURABLE_HARDWARE_JUMPERS.md)
