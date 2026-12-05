@@ -64,6 +64,51 @@ The antenna selector is an RF design decision, not just a digital address-decode
 
 **Decision gate:** choose the NFC front end first; then design and test one antenna plus its switch and matching network; measure the assembled coil at 13.56 MHz; only after that works should the circuit be replicated across all 64 squares.
 
+
+## 4.1 Selected 64-square control architecture — hierarchical 8 × 8 decoder
+
+**Architecture decision: one NFC reader, 64 individually tuned coils, hierarchical one-of-64 control.** Do not use 64 NFC reader ICs. The controller sends a six-bit square address: three bits select one of eight banks, and three bits select one coil inside that bank.
+
+### Digital selection tree
+
+Use nine TI SN74HC138 3-to-8 decoders as the initial control-logic candidate:
+
+- U-DEC0 is the first-level bank decoder. Its eight active-low outputs enable one of eight second-level decoders.
+- U-DEC1 through U-DEC8 are the eight second-level decoders. They share the three local-address bits and each produce eight one-of-eight outputs.
+- Total: 9 decoder ICs, 6 address GPIO signals from the ESP32-S3, and 64 one-hot antenna-enable outputs.
+- The SN74HC138 has three address inputs, three enable inputs, and eight active-low outputs. TI documents cascading through its enable inputs. The decoder outputs are logic controls only; they do not connect directly to the NFC RF path or directly drive the antenna switching MOSFET gates.
+- Add a hardware global-disable signal so the firmware can turn every antenna off during reset, address changes, and fault handling.
+
+This is a control tree, not a cascade of nine RF multiplexers. It avoids putting several generic analog muxes in series with the 13.56 MHz antenna signal.
+
+### Antenna branch
+
+Each of the 64 coils gets its own matching network and a dedicated RF isolation/unused-coil suppression branch. The selected decoder output operates that branch through a suitable logic/gate-driver stage. Firmware must use break-before-make: disable all coils, allow the switch network to settle, enable exactly one coil, then perform the NFC scan.
+
+ST AN6121 Rev. 2 (November 2025) directly applies to ST25R3916B and shows why this is necessary:
+- Each antenna must be individually matched.
+- The unused antenna must be isolated and its residual coupling suppressed.
+- Its differential switch module in Figure 7 contains two RFO series MOSFETs, two grounding MOSFETs, and a control MOSFET. The earlier simplified description of “two switches per coil” is not a complete description of this differential implementation.
+- ST uses an external boosted control supply for the RFO MOSFET gates when scaling beyond four antennas; the note also warns that the cascade supply loads the reader RFO ports and causes losses.
+- ST's published prototype is a six-antenna implementation, not proof that a 64-coil array will work without further RF engineering.
+
+**Important:** Do not interpret the 9-decoder tree as a validated 64-coil RF design. It solves the address/control-count problem. The antenna switch branch, boosted gate supply, RF loading, matching, and cross-coupling still require a one-coil and then an eight-coil prototype before scaling to 64.
+
+### Parts reviewed for this decision
+
+| Part | Role | Decision |
+|---|---|---|
+| ST25R3916B | Preferred NFC front-end candidate | **Yellow — selected for prototype evaluation**, not yet electrically validated in this board |
+| TI SN74HC138 | 3-to-8 decoder; nine-chip hierarchical control tree | **Yellow — control-logic candidate**; verify exact package/footprint and output-driver interface |
+| TI TMUX1208 | General-purpose 8:1 analog mux | **Rejected for direct antenna RF switching**; 5 Ω typical on-resistance, 85 pF typical on-capacitance, 5.5 V maximum signal/supply range and 30 mA maximum continuous signal current make it an unsuitable drop-in NFC coil selector |
+| ST AN6121 switching module | RF branch reference | **Reference topology only**; adapt to exact reader mode and validate the complete circuit |
+
+The 85 pF typical on-capacitance of TMUX1208 corresponds to about 138 Ω capacitive reactance at 13.56 MHz. That is a significant shunt load for a tuned antenna network, so its 65 MHz bandwidth headline is not enough to qualify it for this job.
+
+### NFC decision gate
+
+Prototype in this order: one ST25R3916B reader + one tuned coil; then two coils; then one complete eight-coil bank using the decoder and switching branch. Measure resonance, read reliability, adjacent-square cross-reading, and the effect of inactive coils. Only after the eight-coil test passes should the design expand to all 64 coils.
+
 ## 5. Antenna design and validation rule
 
 An antenna generator can provide a starting spiral, but it cannot guarantee a working NFC antenna on the finished board. Final performance depends on measured coil inductance, parasitic capacitance, matching components, PCB stack-up, nearby copper, the board surface, the tag, and the piece materials.
@@ -82,10 +127,10 @@ The final design must be tested in the actual mechanical stack. A metal insert m
 
 | Checkpoint | Deliverable | Status |
 |---|---|---|
-| 00 — Architecture baseline | System architecture and this decision register | In progress |
+| 00 — Architecture baseline | System architecture and this decision register | Complete |
 | 01 — KiCad library pass | Exact symbols, footprints, and datasheets for confirmed parts | Not started |
 | 02 — Controller and USB | ESP32-S3 module, USB-C programming, reset/boot, and power plan | Not started |
-| 03 — NFC front-end decision | Reader IC, reader count, interface, and RF topology selected | Blocked by design choice |
+| 03 — NFC front-end decision | ST25R3916B preferred for prototype; one-reader / 64-coil hierarchical control selected; RF branch awaits prototype | In progress |
 | 04 — One-coil proof | One antenna, its matching network, and one selector channel tested | Not started |
 | 05 — 64-coil system | Validated scan topology expanded to the complete 8 × 8 array | Not started |
 | 06 — LED and storage | LED/driver and MicroSD circuitry added and tested | Not started |
