@@ -41,16 +41,17 @@ The next KiCad pass will turn each placeholder into an exact library symbol and 
 
 ## 3. Not finalized — do not order or lock these yet
 
-- Final release approval of the ST25R3916B implementation after full datasheet, errata, package, and support-circuit review.
-
-- Final antenna matching values and final validation of the 64-channel switching network.
-- Matching network for each coil and how it is placed/switched.
-- NFC tag family, dimensions, and piece construction.
+- Final release approval of the ST25R3916B-AQET support circuit and 64-channel RF implementation after full datasheet, errata, package, parasitic, coupling, and gate-drive review.
+- 64 antenna spiral geometry, trace width/spacing, layer, inductance, resistance, Q, and self-resonant frequency.
+- Final per-antenna matching values and any damping components.
+- Final crystal part number and load capacitors after ST AN6134 oscillator-margin review.
+- Final NFC tag inlay dimensions and piece construction; NTAG213 family is selected.
 - Any metal insert or retention material inside the pieces.
-- RGB LED model, driver/topology, brightness, and power budget.
+- Final LED brightness limit and 5 V power budget; WS2812B-MINI-V6 3535 is the selected LED candidate.
 - MicroSD socket footprint and SPI versus SDMMC interface.
-- USB-C power arrangement, protection, and all rail voltages/current ratings.
+- USB-C power arrangement, protection, battery charger, and all rail current ratings.
 - Side expansion connector pinout and electrical standard.
+- Exact GPIO pin assignments after boot-strapping, SPI, LED, decoder, and expansion-bus audit.
 
 ## 4. NFC multiplexer engineering note
 
@@ -64,60 +65,35 @@ The antenna selector is an RF design decision, not just a digital address-decode
 **Decision gate:** choose the NFC front end first; then design and test one antenna plus its switch and matching network; measure the assembled coil at 13.56 MHz; only after that works should the circuit be replicated across all 64 squares.
 
 
-## 4.1 Selected 64-square control architecture — hierarchical 8 × 8 decoder
+## 4.1 Selected NFC component direction — one reader / 64 differential coils
 
-**Architecture decision: one NFC reader, 64 individually tuned coils, hierarchical one-of-64 control.** Do not use 64 NFC reader ICs. The controller sends a six-bit square address: three bits select one of eight banks, and three bits select one coil inside that bank.
+The detailed part list, quantities, manufacturer references, and pre-fabrication engineering checks are maintained in [NFC_DESIGN_DECISION.md](NFC_DESIGN_DECISION.md).
 
-### Digital selection tree
+**Selected NFC reader:** STMicroelectronics **ST25R3916B-AQET**, active UFQFPN32 5 × 5 mm part. Use SPI and the required 27.12 MHz crystal oscillator. Exact crystal and load capacitors remain open until AN6134 review.
 
-Use nine TI SN74HC138 3-to-8 decoders as the initial control-logic candidate:
+**Selected RF reference topology:** ST AN6121 Rev. 2 Figure 7 differential antenna switching module. It applies to ST25R3916B and includes:
+- Q1/Q2/Q3/Q5: four Diodes Inc. **DMN10H700S** MOSFETs per antenna.
+- Q4: one Infineon **IRLML2030TRPbF** control MOSFET per antenna.
+- R1/R2 reference values 620 kΩ / 8.2 kΩ.
+- C1/C4 reference values 180 pF; C2/C3 are DNP in the ST figure.
+- A boosted C+ gate-control rail; **ST8R00WPUR** is the active 6–12 V boost candidate.
 
-- U-DEC0 is the first-level bank decoder. Its eight active-low outputs enable one of eight second-level decoders.
-- U-DEC1 through U-DEC8 are the eight second-level decoders. They share the three local-address bits and each produce eight one-of-eight outputs.
-- Total: 9 decoder ICs, 6 address GPIO signals from the ESP32-S3, and 64 one-hot antenna-enable outputs.
-- The SN74HC138 has three address inputs, three enable inputs, and eight active-low outputs. TI documents cascading through its enable inputs. The decoder outputs are logic controls only; they do not connect directly to the NFC RF path or directly drive the antenna switching MOSFET gates.
-- Add a hardware global-disable signal so the firmware can turn every antenna off during reset, address changes, and fault handling.
+For 64 coils, the reference branch implies 256 × DMN10H700S, 64 × IRLML2030TRPbF, 128 RF capacitor positions, and 128 resistor positions. The reference R/C values are not automatically the final values for LumiMate's coil geometry.
 
-This is a control tree, not a cascade of nine RF multiplexers. It avoids putting several generic analog muxes in series with the 13.56 MHz antenna signal.
+**Selected digital address tree:** 9 × TI **SN74HC138PWR** 3-to-8 decoders, one root plus eight child decoders. Six ESP32-S3 GPIO address bits select one of 64 outputs. The HC138 is digital control only, not an RF switch. Use decoder enable pins for a global disable and break-before-make scanning.
 
-### Antenna branch
+**Other selected parts:** ESP32-S3-WROOM-1-N16R8 controller module; NXP NTAG213 inlays for the pieces; Worldsemi WS2812B-MINI-V6 3535 RGB LEDs; TI SN74AHCT125PWR 5 V LED data buffer candidate.
 
-Each of the 64 coils gets its own matching network and a dedicated RF isolation/unused-coil suppression branch. The selected decoder output operates that branch through a suitable logic/gate-driver stage. Firmware must use break-before-make: disable all coils, allow the switch network to settle, enable exactly one coil, then perform the NFC scan.
+**RF limitation:** ST AN6121's published multiplexer example is six antennas, not 64. ST also warns that the boosted gate-control/cascade supply loads the RFO ports and causes losses. The one-reader/64-coil arrangement is the current design direction, not a proven 64-channel implementation. Before PCB release, the complete branch, aggregate loading, coil coupling, Q, gate drive, and full board layout must be reviewed. V2 remains the one planned physical PCB; no separate one-coil or eight-coil PCB is assumed.
 
-ST AN6121 Rev. 2 (November 2025) directly applies to ST25R3916B and shows why this is necessary:
-- Each antenna must be individually matched.
-- The unused antenna must be isolated and its residual coupling suppressed.
-- Its differential switch module in Figure 7 contains two RFO series MOSFETs, two grounding MOSFETs, and a control MOSFET. The earlier simplified description of “two switches per coil” is not a complete description of this differential implementation.
-- ST uses an external boosted control supply for the RFO MOSFET gates when scaling beyond four antennas; the note also warns that the cascade supply loads the reader RFO ports and causes losses.
-- ST's published prototype is a six-antenna implementation, not proof that a 64-coil array will work without further RF engineering.
-
-**Important:** Do not interpret the 9-decoder tree as a validated 64-coil RF design. It solves the address/control-count problem only. The antenna switch branch, boosted gate supply, RF loading, matching, and cross-coupling remain engineering risks that must be resolved on paper before the single V2 PCB is released. V2 is the one planned physical prototype; the design must not depend on printing separate one-coil or eight-coil boards.
-
-### Parts reviewed for this decision
-
-| Part | Role | Decision |
-|---|---|---|
-| ST25R3916B | Preferred NFC front-end candidate | **Yellow — selected for prototype evaluation**, not yet electrically validated in this board |
-| TI SN74HC138 | 3-to-8 decoder; nine-chip hierarchical control tree | **Yellow — control-logic candidate**; verify exact package/footprint and output-driver interface |
-| TI TMUX1208 | General-purpose 8:1 analog mux | **Rejected for direct antenna RF switching**; 5 Ω typical on-resistance, 85 pF typical on-capacitance, 5.5 V maximum signal/supply range and 30 mA maximum continuous signal current make it an unsuitable drop-in NFC coil selector |
-| ST AN6121 switching module | RF branch reference | **Reference topology only**; adapt to exact reader mode and validate the complete circuit |
-
-The 85 pF typical on-capacitance of TMUX1208 corresponds to about 138 Ω capacitive reactance at 13.56 MHz. That is a significant shunt load for a tuned antenna network, so its 65 MHz bandwidth headline is not enough to qualify it for this job.
-
-### NFC decision gate — single-board constraint
-
-V2 is the one planned physical prototype. Do not make a second or third PCB a prerequisite. Before release, complete a paper-and-tool design review of the full 64-channel circuit using the ST reference topology, current datasheets, antenna calculations, the actual PCB stack-up, and an explicit parasitic/coupling risk review. Use the one V2 board to validate the complete system after fabrication.
-
-Design-for-debug provisions are mandatory where practical: accessible reader SPI/IRQ test points; global antenna disable; observable decoder address/enable signals; measurement pads around the RF matching network; DNI/alternative tuning footprints where they do not compromise RF behavior; and a safe way to isolate the LED rail from logic during bring-up. These provisions do not replace RF engineering or guarantee that every tuning issue can be corrected without a re-spin.
-
-The one-board release gate must include: (1) antenna geometry and inductance estimate for all 64 identical cells; (2) matching-network calculations from ST's antenna design guidance; (3) a complete selected/unselected coil switch analysis; (4) estimated aggregate parasitic capacitance and mutual coupling; (5) checks of MOSFET voltage, current, gate drive, and switching timing; (6) decoder output loading and driver margins; and (7) documented worst-case power/thermal analysis. Any unresolved item is a release risk, not a test plan that assumes another PCB.
+**Rejected direct RF mux:** TI TMUX1208 is not approved as a direct 13.56 MHz antenna switch. Its on-capacitance and signal limits make it an unsuitable drop-in replacement for the ST topology.
 
 ## 4.2 Power and LED research — preliminary, not final selections
 
 The power tree must be sized from a written worst-case budget, not from typical current.
 
 - Espressif's ESP32-S3 hardware schematic checklist recommends a 3.3 V supply capable of at least 500 mA and calls for local decoupling and input protection. Treat 500 mA as the controller supply design floor, not the complete board budget.
-- Worldsemi lists WS2812B-MINI-X1-V6 (3535 package) at 12 mA per color channel. At the stated channel maximum, 64 LEDs can draw up to 64 × 3 × 12 mA = **2.304 A at 5 V** for full-white output, before controller, NFC, storage, and conversion losses. Firmware brightness/current limiting is therefore required unless the 5 V system is designed for the full load.
+- Worldsemi lists WS2812B-MINI-V6 in a 3535 package at 12 mA per color channel. At the stated channel maximum, 64 LEDs can draw up to 64 × 3 × 12 mA = **2.304 A at 5 V** for full-white output, before controller, NFC, storage, and conversion losses. Firmware brightness/current limiting is therefore required unless the 5 V system is designed for the full load.
 - TI TPS63070 is a buck-boost candidate with a stated 2 A boost output at VIN = 4 V and VOUT = 5 V. That is **not sufficient by itself** for the calculated 2.304 A all-white LED maximum. Do not assign it as the full LED-rail supply.
 - TI BQ24074 offers single-cell charging and power-path management, with programmable input-current limits up to 1.5 A and charge current up to 1.5 A. That does not establish that it can support the complete board load while charging; its input/current and thermal limits must be included in the power-tree analysis.
 - TI TPS61088-Q1 is a higher-current boost candidate, but its automotive qualification and switch-current rating do not automatically prove the required continuous 5 V output current or thermal performance on this PCB. It is not approved without a full datasheet-based calculation.
