@@ -494,7 +494,7 @@ A resonator's amplitude ring-down time constant is approximately \(\tau=Q/(\pi f
 
 | Function | Candidate | Check |
 |---|---|---|
-| USB-C receptacle | GCT **USB4105-GF-A** | 16-pin USB 2.0 top-mount receptacle; VBUS pins rated 5 A collectively, voltage rating 48 V. The 9 V / 3 A PD target is within connector rating. |
+| USB-C receptacle | GCT **USB4105-GF-A** | 16-pin USB 2.0 top-mount receptacle; VBUS pins rated 5 A collectively, voltage rating 48 V. The fixed 5 V USB-C input is within the connector's voltage and current rating. |
 | USB data ESD | TI **TPD2EUSB30DRTR** | Two low-capacitance channels, 0.7 pF typical, 5.5 V working voltage; use on USB D+ / D− only. Do not use the USBLC6-2 VBUS clamp directly on a 9 V PD VBUS rail. |
 | MicroSD socket | Molex **104031-0811** | Push-pull, 8 contacts, 1.42 mm height, card-detect switch; rated 0.5 A. |
 | MicroSD signal ESD | TI **TPD4E05U06DQAR** | Four channels, 0.5 pF typical, 5.5 V working voltage; candidate for SPI SCK/MOSI/MISO/CS protection. TI currently lists this exact orderable device as ACTIVE but out of stock, so confirm sourcing or select a second-source equivalent before BOM freeze. |
