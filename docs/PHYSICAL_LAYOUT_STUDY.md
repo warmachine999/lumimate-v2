@@ -36,7 +36,7 @@ Use a hierarchical 9-decoder tree:
 
 This keeps the eight branch-control traces local to each row and avoids routing 64 separate control lines back to the root. The root decoder's active-high G1 input is the global disable; hold it low during reset and address changes.
 
-The decoder candidate is TI SN74HCT138PWR powered at 5 V. Its TTL-compatible inputs accept ESP32-S3 3.3 V signals; its 5 V outputs provide a defined high level for the IRLML2030 branch-control MOSFETs. Verify exact pin-level cascade logic and SW+ polarity against the final schematic.
+The decoder candidate is TI SN74AHCT138PWR powered at 5 V. Its AHCT TTL-compatible inputs accept ESP32-S3 3.3 V logic; its active-low outputs match the AN6121 SW+ selection polarity when the branch transistor wiring is implemented as shown by ST. Its TTL-compatible inputs accept ESP32-S3 3.3 V signals; its 5 V outputs provide a defined high level for the IRLML2030 branch-control MOSFETs. Verify exact pin-level cascade logic and SW+ polarity against the final schematic.
 
 ## 4. Shared RF bus concept
 
@@ -70,8 +70,9 @@ These are first-order DC estimates. Final trace widths and copper weights must i
 ## 6. Main electronics edge zone
 
 Reserve an edge zone outside the 288 mm active grid for:
-- USB-C connector and PD controller.
-- 9 V to 5 V main buck.
+- USB-C 5 V-only receptacle, CC current detector (TI TUSB320LAI), and input protection.
+- BQ25792 5 V-input / 2S battery power-path charger, followed by the TPS543620 5 V buck from SYS.
+- ST8R00 6–12 V boost dedicated to the NFC switch-gate rail.
 - 3.3 V logic buck.
 - 12 V RF gate-control boost.
 - ESP32-S3-WROOM-1-N16R8, with its 2.4 GHz antenna at the board edge and the Espressif keepout respected.
