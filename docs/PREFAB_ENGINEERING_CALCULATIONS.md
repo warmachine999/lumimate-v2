@@ -268,7 +268,7 @@ The margin must be verified on the actual reader layout. Also verify crystal dri
 | RFO switch MOSFETs | 4 per branch × 64 | 256 DMN10H700S |
 | Branch control MOSFETs | 1 per branch × 64 | 64 IRLML2030TRPbF |
 | Total branch MOSFETs | 5 × 64 | 320 |
-| Decoder tree | 1 root + 8 child decoders | 9 SN74HCT138 |
+| Decoder tree | 1 root + 8 child decoders | 9 SN74AAHCT138 |
 | Address bits | 3 bank bits + 3 local bits | 6 GPIOs |
 | Branch R1 reference positions | 1 per branch | 64 |
 | Branch R2 reference positions | 1 per branch | 64 |
@@ -277,7 +277,7 @@ The margin must be verified on the actual reader layout. Also verify crystal dri
 
 The 620 kΩ, 8.2 kΩ, and 180 pF values are copied from the ST AN6121 reference branch for topology accounting only. They are not approved as final values for the LumiMate coil.
 
-The SN74HCT138 has active-low selected outputs. In the AN6121 branch, the control MOSFET Q4 pulls the RFO switch gates low when its control input is high; when Q4 is off, the C+ rail can raise the RFO switch gates. This suggests an active-low branch select is compatible with the HC138 output, but the exact transistor pin-level net and safe default state must be proven in the final schematic.
+The SN74AAHCT138 has active-low selected outputs. In the AN6121 branch, the control MOSFET Q4 pulls the RFO switch gates low when its control input is high; when Q4 is off, the C+ rail can raise the RFO switch gates. This suggests an active-low branch select is compatible with the HC138 output, but the exact transistor pin-level net and safe default state must be proven in the final schematic.
 
 A hierarchical decoder must be wired so the root output enables exactly one child decoder, and that child enables exactly one branch. Use the root decoder's active-high G1 input as the global disable: pull it low at reset, change address bits while disabled, then enable it. Each child uses one active-low enable from the root and its other active-low enable tied low; child G1 is tied high. Use a 47 kΩ pull-up from each SW+ / Q4 gate node to 5 V as a starting value, so an unpowered/high-impedance decoder cannot leave Q4 floating. The selected low output then turns Q4 off; the unselected high outputs turn Q4 on and pull the RF switch gates low. Verify this polarity against the actual AN6121 transistor pin wiring before routing.
 
@@ -321,7 +321,7 @@ These are calculations, not a selected battery or regulator design. They show wh
 |---|---|---:|
 | 64 RGB LEDs | 2.304 A at full-white maximum | 2.304 A |
 | 3.3 V logic rail | 1.0 A output, 90% assumed conversion efficiency | 0.733 A |
-| NFC reader, HCT decoders, LED buffer, RF gate boost and small-load allowance | Preliminary allowance | 0.050 A |
+| NFC reader, AHCT decoders, LED buffer, RF gate boost and small-load allowance | Preliminary allowance | 0.050 A |
 | **Calculated subtotal** | | **3.087 A** |
 | **25% design margin** | 3.087 × 1.25 | **3.859 A** |
 
@@ -364,7 +364,7 @@ For a full LED load step of 2.304 A and a 3% 5 V droop allowance (150 mV), TI's 
 
 ### 3.3 V rail
 
-Espressif recommends at least a 500 mA-capable 3.3 V supply for ESP32-S3. The module datasheet lists Wi-Fi transmit peak current up to 355 mA under its specified test conditions. A 1 A 3.3 V buck therefore provides useful headroom for the ESP32-S3, MicroSD, and low-voltage support logic. The ST25R3916B and HCT decoder tree are planned on 5 V, so they are not included in the 3.3 V current budget.
+Espressif recommends at least a 500 mA-capable 3.3 V supply for ESP32-S3. The module datasheet lists Wi-Fi transmit peak current up to 355 mA under its specified test conditions. A 1 A 3.3 V buck therefore provides useful headroom for the ESP32-S3, MicroSD, and low-voltage support logic. The ST25R3916B and AHCT decoder tree are planned on 5 V, so they are not included in the 3.3 V current budget.
 
 ### Battery status
 
