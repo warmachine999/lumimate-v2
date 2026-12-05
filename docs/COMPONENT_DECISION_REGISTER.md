@@ -166,3 +166,17 @@ These are candidates pending schematic-level pinout, protection, footprint, and 
 - The battery supplements the USB input if the board load exceeds the source limit. If the source has spare capacity, the charger uses it to charge the battery.
 - The ST8R00 remains only the RF switch gate-rail boost, not the main power supply.
 - See docs/POWER_ARCHITECTURE_USB5V.md for the corrected power path and current calculations.
+
+
+## 4.3 Configurable hardware options — adopted for the one-board V2
+
+The single V2 PCB will include controlled solder-jumper / 0-ohm-resistor options where they reduce the risk of uncertain component choices. This is especially useful for documented antenna-matching alternatives and selected power/configuration options.
+
+- Use three-pad A–COM–B solder jumpers for mutually exclusive paths. Never close both sides unless the schematic explicitly permits it.
+- Use optional/DNP component footprints for tuning positions; document the default population in the BOM and assembly notes.
+- RF jumpers and pads are part of the 13.56 MHz network. Their open/closed parasitics must be included in matching and coupling calculations.
+- Never use a simple jumper to connect USB VBUS directly to the battery or parallel regulator outputs.
+- The NFC selector must still select one antenna at a time and preserve the safe global-disable / break-before-make sequence.
+- Every option must have a silkscreen label, schematic note, default state, and explicit warning if incorrect population can cause a short, detuning, or unsafe state.
+
+The complete implementation rules and proposed option areas are in [CONFIGURABLE_HARDWARE_JUMPERS.md](CONFIGURABLE_HARDWARE_JUMPERS.md). This flexibility does not make an unverified RF circuit safe to fabricate; the default configuration must still pass the full calculations and schematic review.
