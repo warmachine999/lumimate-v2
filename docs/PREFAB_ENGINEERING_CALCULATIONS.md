@@ -182,6 +182,49 @@ C_L=\frac{C_{L1}C_{L2}}{C_{L1}+C_{L2}}+C_S+C_{IC}
 
 The ST25R3916B datasheet does not provide a clearly stated XTI/XTO input capacitance in the material reviewed, and the actual PCB stray capacitance is not known until layout. Therefore, do not blindly populate two 10 pF capacitors. Calculate the pair from the actual parasitic estimate and verify oscillator start-up/stability. Place the crystal very close to XTI/XTO, use short symmetric routes, and keep high-speed/LED switching signals away.
 
+## 2.6 Crystal load-capacitor first-pass calculation
+
+Leading crystal candidate: **Abracon ABM10W-27.1200MHZ-8-D1X-T3**:
+- 27.12 MHz.
+- 8 pF nominal load capacitance.
+- 50 Ω maximum ESR for the 20–29.999 MHz band at CL 6/7/8 pF.
+- ±10 ppm initial tolerance.
+- ±20 ppm temperature stability.
+- 10–100 µW drive-level range.
+- −40 to +85 °C operating range.
+
+This meets ST AN6134's recommendation limits (27.12 MHz, CL 4–10 pF, ESR ≤100 Ω, temperature stability ±20 ppm, and the recommended frequency tolerance).
+
+For equal load capacitors:
+
+\[
+C_L=\frac{C_1C_2}{C_1+C_2}+C_S+C_{IC}
+\]
+
+With \(C_1=C_2=C\):
+
+\[
+C=2(C_L-C_S-C_{IC})
+\]
+
+An ST25R3916-family design discussion uses approximately \(C_{IC}=4\ pF\) and a low PCB stray estimate \(C_S=2\ pF\). Using those as provisional assumptions:
+
+\[
+C=2(8-2-4)=4\ pF
+\]
+
+Leading initial load-capacitor candidate: **2 × Murata GRM1555C1H4R0BA01D**, 4 pF ±0.1 pF, 50 V, C0G, 0402.
+
+This is not yet final because AN6134 says PCB stray capacitance can vary from about 1 to 5 pF, and the exact assembled layout determines \(C_S\). With \(C_{IC}=4\ pF\), a 4 pF pair gives CL from approximately 7 to 11 pF across that stray range. The oscillator must therefore be laid out with very short symmetric XTI/XTO routes and optional rework/tuning capability. Do not substitute 10 pF capacitors blindly: with \(C_S=2\ pF\) and \(C_{IC}=4\ pF\), two 10 pF capacitors would give an effective load of 11 pF, not 8 pF.
+
+For this crystal's 50 Ω maximum ESR, AN6134's 5× negative-resistance margin means the final oscillator should demonstrate:
+
+\[
+|R_{neg}|\ge250\ \Omega
+\]
+
+The margin must be verified on the actual reader layout. Also verify crystal drive level stays within 10–100 µW.
+
 ## 3. NFC reader and selector arithmetic
 
 | Item | Calculation | Result |
