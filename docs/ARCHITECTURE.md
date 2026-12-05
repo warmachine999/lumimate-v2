@@ -10,8 +10,8 @@ LumiMate V2 is an offline-first smart board. The ESP32-S3 owns the game state, r
 
 - NFC tags are planned for the underside of the game pieces.
 - Antennas are planned as PCB traces under the board squares.
-- The current selected architecture direction is one ST25R3916B reader with a hierarchical 8 × 8 antenna-selection control tree (nine SN74HC138 decoder candidates).
-- This is a one-reader / 64-coil design direction, not a proven RF implementation. Each coil needs its own matching and RF isolation/suppression branch; the complete circuit must be reviewed against ST AN6121, AN5276, AN5240, and the final PCB stack-up before the single V2 PCB is ordered.
+- The current selected direction is one ST25R3916B-AQET reader with 64 individually selected differential PCB coils. The reference RF branch is ST AN6121 Rev. 2 Figure 7, controlled by a hierarchical 8 × 8 tree using nine SN74HC138 decoders. The complete per-antenna branch uses four DMN10H700S and one IRLML2030TRPbF MOSFET in the ST reference circuit, plus matching components.
+- This is a documented reference topology scaled to 64 channels, not a proven 64-coil RF implementation. The full 64-channel parasitic, coupling, boosted-gate, and loading analysis must be completed before the single V2 PCB is ordered. See [NFC_DESIGN_DECISION.md](NFC_DESIGN_DECISION.md).
 - V2 is the one planned physical prototype. The design workflow must not require separate one-coil or eight-coil PCB prototypes.
 
 ### 2. Main controller
