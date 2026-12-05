@@ -13,9 +13,9 @@
 | Square pitch | 36 mm | Project mechanical target |
 | Active playing-area width | 288 mm | 8 × 36 mm |
 | Active playing-area area | 82,944 mm² | 288 × 288 |
-| Provisional coil outer envelope | 32 × 32 mm | Design study only |
-| Clearance between adjacent 32 mm coil envelopes | 4 mm | 36 − 32 |
-| Coil-envelope margin to each square-cell edge | 2 mm | (36 − 32) / 2 |
+| Preferred provisional coil outer envelope | 26 × 26 mm | Layout study; not frozen |
+| Clearance between adjacent 26 mm coil envelopes | 10 mm | 36 − 26 |
+| Coil-envelope margin to each square-cell edge | 5 mm | (36 − 26) / 2 |
 
 The 288 mm value is the active grid, not the final PCB outline. Connectors, edge margins, mounting holes, and enclosure clearances are additional.
 
@@ -108,6 +108,37 @@ R_{DC}=\rho\frac{l}{wt}\approx0.248\ \Omega
 \]
 
 The corresponding DC-only idealized Q ratio is about 234 at 13.56 MHz. **This is not the real RF Q.** Skin effect, proximity effect, feed length, vias, switch parasitics, dielectric loss, and nearby copper increase loss and change the antenna model. The DC estimate is only a geometry sanity check; AN5276's measured antenna equivalent-circuit method is still required.
+
+### 2.3.2 Preferred layout candidate: 26 mm coil envelope
+
+The 32 mm coil option leaves only a 2 mm border inside each 36 mm cell. That is too tight for the five-MOSFET antenna branch and its passives. A smaller coil envelope gives the branch electronics a realistic placement corridor.
+
+Candidate geometry:
+- Outer antenna size: 26 × 26 mm.
+- Four turns.
+- Trace width: 0.6 mm.
+- Turn spacing: 0.6 mm.
+- Copper: 35 µm (1 oz).
+- Winding radial width: \(4(0.6)+3(0.6)=4.2\ mm\).
+- Inner opening: \(26-2(4.2)=17.6\ mm\).
+- Cell border around coil: 5 mm per side.
+- Gap between neighboring coil envelopes: 10 mm.
+
+The square-loop estimate gives:
+
+\[
+L_{ant}\approx670\ nH
+\]
+
+\[
+C_{ideal}\approx205\ pF\quad\text{at }13.56\ MHz
+\]
+
+The approximate four-turn copper path is 0.349 m. With 0.6 mm width and 35 µm copper, the estimated DC resistance is approximately 0.286 Ω. The DC-only Q ratio is approximately 199; actual RF Q will be lower and must be measured/modelled as described in AN5276.
+
+**Why this is the leading layout candidate:** the 5 mm border can hold a compact row of the five SOT-23 branch MOSFETs and their passives along one side of each square, while the 26 mm loop remains larger than a nominal 20 mm piece-tag antenna. This is a geometric packing result, not proof of RF read range. The exact branch placement, coil-to-tag coupling, neighboring coil coupling, and field uniformity still need simulation and first-article verification.
+
+The 32 mm / 18.4 mm / 0.8 mm-trace geometry remains an alternate with approximately 681 nH, but its 2 mm cell border makes the switch-component placement much less practical. It is not the preferred layout direction unless the switch network is moved to a different region/layer and RF impact is proven.
 
 ### 2.4 Required antenna model inputs still open
 
@@ -263,9 +294,9 @@ The USB-C PD path above does not solve battery charging. Battery chemistry, cell
 
 ## 6. Board-size and placement risks
 
-- 64 × 32 mm antenna envelopes fit within the 36 mm pitch with 4 mm between adjacent envelopes.
-- Only 2 mm remains between each coil envelope and its cell boundary.
-- The switch branch contains five SOT-23 MOSFETs plus resistor/capacitor positions per square. It cannot be assumed to fit in the 4 mm inter-coil corridor.
+- The leading 26 mm coil envelope leaves a 5 mm border in each 36 mm cell and a 10 mm gap between neighboring coil envelopes.
+- The five-SOT-23 switch branch plus passives can be geometrically arranged along a 5 mm cell-edge strip, but exact footprint packing and RF impact still need KiCad review.
+- The earlier 32 mm coil envelope leaves only a 2 mm border and is not the preferred layout because it makes branch-component placement impractical.
 - Components, planes, and routing beneath/above antenna windows can alter the magnetic field. The design needs an antenna-window placement strategy before the PCB is considered routable.
 - A four-layer stack-up is only a candidate. Do not lock it until the all-layer antenna keepouts, internal routing, RF return path, power distribution, and mechanical construction are reviewed together.
 
