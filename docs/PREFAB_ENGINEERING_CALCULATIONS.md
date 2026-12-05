@@ -195,6 +195,7 @@ The ST25R3916B datasheet does not provide a clearly stated XTI/XTO input capacit
 | Address bits | 3 bank bits + 3 local bits | 6 GPIOs |
 | Branch R1 reference positions | 1 per branch | 64 |
 | Branch R2 reference positions | 1 per branch | 64 |
+| SW+ fail-safe pull-ups | 1 per branch | 64 × 47 kΩ starting value |
 | Branch C1/C4 reference positions | 2 per branch | 128 |
 
 The 620 kΩ, 8.2 kΩ, and 180 pF values are copied from the ST AN6121 reference branch for topology accounting only. They are not approved as final values for the LumiMate coil.
