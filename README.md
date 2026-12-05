@@ -171,3 +171,6 @@ These external references are included for context only. LumiMate V2 is an indep
 - [Software timing and board-state budget](docs/SOFTWARE_TIMING_AND_STATE.md)
 
 - [Optional battery power calculations](docs/BATTERY_OPTION_CALCULATIONS.md)
+
+- [Corrected 5 V USB-C and battery power architecture](docs/POWER_ARCHITECTURE_USB5V.md)
+- [64-antenna NFC scaling decision](docs/NFC_64_ANTENNA_SCALING.md)
