@@ -155,3 +155,9 @@ This repository is the V2 design and development home. The architecture and PCB 
 - NFC antenna PCB prototype reference: [Anquanke article](https://www.anquanke.com/post/id/312592), credited by that source to hediandian.
 
 These external references are included for context only. LumiMate V2 is an independent design and does not claim ownership of the pictured hardware.
+
+
+## Engineering calculation checkpoints
+
+- [Pre-fabrication engineering calculations](docs/PREFAB_ENGINEERING_CALCULATIONS.md)
+- [Physical layout study](docs/PHYSICAL_LAYOUT_STUDY.md)
