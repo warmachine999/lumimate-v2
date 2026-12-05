@@ -83,7 +83,7 @@ The current architecture aims to keep the board electronics on **one main custom
 7. MicroSD interface.
 8. Side expansion connectors and test points.
 
-The PCB must be designed around the actual antenna geometry, selected reader ICs, enclosure, piece tags, and final LED load. The two-reader scan concept remains an experiment until cross-reading, timing, and RF performance are measured on a prototype.
+The PCB must be designed around the selected one-reader ST25R3916B architecture, 64 switched antenna branches, enclosure, piece tags, and final LED load. The 64-coil RF network remains a pre-fabrication engineering gate until matching, parasitics, coupling, and layout are reviewed.
 
 ## NFC and piece identification
 
@@ -93,7 +93,7 @@ Design questions that still need measured answers include:
 
 - Antenna-to-tag distance through the final board surface.
 - Coupling and cross-reading between adjacent antennas.
-- Scan timing and the two-reader switching schedule.
+- Scan timing and the one-reader, 64-branch switching schedule.
 - Read performance with the final piece base and any retention materials.
 - Whether a metal insert changes read distance or reliability.
 - How the firmware identifies a missing, unreadable, or unexpected tag.
