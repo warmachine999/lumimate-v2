@@ -47,3 +47,9 @@ Consult each source's reuse terms before rehosting or redistributing the origina
 - Molex, [104031-0811 microSD push-pull socket specification](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/productspecificationpdf/104/104031/PS-104031-001-001.pdf).
 - Texas Instruments, [TPD2EUSB30 USB data-line ESD protection](https://www.ti.com/product/TPD2EUSB30).
 - Texas Instruments, [TPD4E05U06 four-channel ESD protection](https://www.ti.com/product/TPD4E05U06).
+
+- STMicroelectronics, [AN6121 Rev. 2 — NFC coil multiplexer for multi-antenna switching](https://www.st.com/resource/en/application_note/an6121-how-to-implement-an-nfc-coil-multiplexer-for-multiantenna-switching-stmicroelectronics.pdf) — six-antenna proof-of-concept; conclusion states up to 84 antennas depending on dimensions.
+- Texas Instruments, [BQ25792 product and datasheet](https://www.ti.com/product/BQ25792) — 1–4 cell buck-boost charger, 5 V input support, NVDC power path and battery supplement mode.
+- Texas Instruments, [TUSB320LAI Type-C current detection](https://www.ti.com/product/TUSB320LAI) — detects default, 1.5 A and 3 A Type-C current advertisement.
+- Texas Instruments, [TPS543620 6 A synchronous buck](https://www.ti.com/product/TPS543620) — 4–18 V input, 6 A class output regulator candidate for the 5 V rail from a 2S SYS voltage.
+- Texas Instruments, [SN74AHCT138PWR 3-to-8 decoder](https://www.ti.com/product/SN74AHCT138/part-details/SN74AHCT138PWR) — 5 V AHCT logic with TTL-compatible inputs for ESP32-S3 3.3 V address signals.
