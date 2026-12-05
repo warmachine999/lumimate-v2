@@ -78,6 +78,37 @@ C=\frac{1}{(2\pi f)^2L}
 
 Four turns is a reasonable geometry candidate for the next detailed antenna model, not a frozen design choice. Its 665 nH first-pass estimate lies inside ST AN5276's stated 200–1500 nH target range for NFC reader loop antennas. The final turn count depends on achievable trace width/spacing, measured Q, resistance, self-resonant frequency, and the reader's required matching target. ST AN5276 also requires the undamped antenna Q to be high enough that it can be reduced with a damping resistor; for NFC-A at 106 kbit/s, it derives a maximum system Q of 41.
 
+### 2.3.1 Trace geometry and DC-resistance sanity check
+
+A practical geometry candidate that fits the 32 mm envelope is:
+- 4 turns;
+- 0.8 mm copper trace width;
+- 1.2 mm spacing between turns;
+- 35 µm (1 oz) copper;
+- approximately 32.0 mm outer edge and 18.4 mm inner opening.
+
+The radial winding width is:
+
+\[
+4(0.8)+3(1.2)=6.8\ mm
+\]
+
+So the inner opening is approximately:
+
+\[
+32-2(6.8)=18.4\ mm
+\]
+
+Using the ST square-loop estimate with 32.0 mm outer and 18.4 mm inner dimensions gives approximately **681 nH**. The ideal isolated LC resonance reference is approximately **202 pF** at 13.56 MHz.
+
+Using an approximate 0.403 m copper path length, copper resistivity \(1.724\times10^{-8}\ \Omega m\), 0.8 mm width, and 35 µm thickness:
+
+\[
+R_{DC}=\rho\frac{l}{wt}\approx0.248\ \Omega
+\]
+
+The corresponding DC-only idealized Q ratio is about 234 at 13.56 MHz. **This is not the real RF Q.** Skin effect, proximity effect, feed length, vias, switch parasitics, dielectric loss, and nearby copper increase loss and change the antenna model. The DC estimate is only a geometry sanity check; AN5276's measured antenna equivalent-circuit method is still required.
+
 ### 2.4 Required antenna model inputs still open
 
 - Exact PCB stack-up, substrate thickness and dielectric constant.
