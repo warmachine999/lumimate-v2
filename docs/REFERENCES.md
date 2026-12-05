@@ -42,3 +42,8 @@ Consult each source's reuse terms before rehosting or redistributing the origina
 - Texas Instruments, [TPS62162 3–17 V input, 1 A step-down converter](https://www.ti.com/product/TPS62162).
 - Coilcraft, [XEL5050-222MEC 2.2 µH power inductor](https://www.coilcraft.com/en-us/products/power/high-voltage-inductors/xel/xel5050/xel5050-222/).
 - Texas Instruments, [SN74HCT138PWR 5 V TTL-input decoder](https://www.ti.com/product/SN74HCT138/part-details/SN74HCT138PWR).
+
+- GCT, [USB4105 USB Type-C receptacle](https://gct.co/connector/usb4105).
+- Molex, [104031-0811 microSD push-pull socket specification](https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/productspecificationpdf/104/104031/PS-104031-001-001.pdf).
+- Texas Instruments, [TPD2EUSB30 USB data-line ESD protection](https://www.ti.com/product/TPD2EUSB30).
+- Texas Instruments, [TPD4E05U06 four-channel ESD protection](https://www.ti.com/product/TPD4E05U06).
