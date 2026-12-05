@@ -176,3 +176,8 @@ These external references are included for context only. LumiMate V2 is an indep
 - [64-antenna NFC scaling decision](docs/NFC_64_ANTENNA_SCALING.md)
 - [Configurable hardware and solder-jumper strategy](docs/CONFIGURABLE_HARDWARE_JUMPERS.md)
 - [Engineering review checkpoint — 2026-12-05](docs/ENGINEERING_REVIEW_2026-12-05.md)
+
+
+## Critical design errata
+
+- [Critical design errata and fabrication release gates](docs/CRITICAL_DESIGN_ERRATA_AND_RELEASE_GATES.md) — supersedes any older unverified pinout, RF-switch, decoder-timing, antenna-matching, or power-path assumptions. **Do not order the PCB yet.**
