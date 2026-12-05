@@ -301,7 +301,7 @@ NFC-A at 106 kbit/s has a raw bit time of:
 t_{bit}=1/106000\approx9.434\ \mu s
 \]
 
-A 7-byte UID requires two ISO 14443-A cascade levels. A simplified raw exchange estimate for REQA/ATQA plus two anticollision/select levels is approximately 183 transmitted/received bits, or about 1.73 ms of raw bit time. This excludes parity/framing details, frame-delay times, reader command overhead, RF settling, software scheduling, and timeout handling.
+A 7-byte UID requires two ISO 14443-A cascade levels. A simplified raw exchange estimate for REQA/ATQA plus two anticollision/select levels is approximately 205 transmitted/received bits when byte parity is included, or about 1.93 ms of raw bit time. This excludes parity/framing details, frame-delay times, reader command overhead, RF settling, software scheduling, and timeout handling.
 
 Use **4 ms per antenna as an initial firmware timing budget**, not as a guaranteed datasheet timing:
 
