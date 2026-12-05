@@ -180,3 +180,8 @@ The single V2 PCB will include controlled solder-jumper / 0-ohm-resistor options
 - Every option must have a silkscreen label, schematic note, default state, and explicit warning if incorrect population can cause a short, detuning, or unsafe state.
 
 The complete implementation rules and proposed option areas are in [CONFIGURABLE_HARDWARE_JUMPERS.md](CONFIGURABLE_HARDWARE_JUMPERS.md). This flexibility does not make an unverified RF circuit safe to fabricate; the default configuration must still pass the full calculations and schematic review.
+
+
+## 4.4 Critical errata — mandatory before schematic freeze
+
+Read [CRITICAL_DESIGN_ERRATA_AND_RELEASE_GATES.md](CRITICAL_DESIGN_ERRATA_AND_RELEASE_GATES.md) before using any earlier pin map or RF-switch notes. It corrects the ST25R3916B supply-pin directions and explicitly separates the ST25R3916B-AQET UFQFPN32 pinout from the related 3917B/3919B variants. It also marks the AN6121 transistor netlist, matching values, decoder break-before-make behavior, and power-stage sizing as not released. Earlier notes are design history only where they conflict with this errata. **Fabrication remains blocked.**
