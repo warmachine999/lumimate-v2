@@ -17,3 +17,14 @@ The repository README embeds external images solely as technical references. The
 - Use in README: general visual reference for an NFC PCB with a planar loop antenna. It is not LumiMate's reader choice, antenna geometry, or PCB design.
 
 Consult each source's reuse terms before rehosting or redistributing the original image files. LumiMate V2 does not claim ownership of the referenced images.
+
+
+## Primary engineering references
+
+- Espressif, [ESP32-S3 Hardware Design Guidelines — Schematic Checklist](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html). Use for the module/chip support circuit, power, reset, flash/PSRAM, USB, and GPIO review. Espressif recommends a 3.3 V supply capable of at least 500 mA for the ESP32-S3 and describes local decoupling and input protection.
+- STMicroelectronics, [AN6121 Rev. 2 — NFC coil multiplexer for multi-antenna switching](https://www.st.com/resource/en/application_note/an6121-how-to-implement-an-nfc-coil-multiplexer-for-multiantenna-switching-stmicroelectronics.pdf). Reference for multi-antenna switching and unselected-coil suppression.
+- STMicroelectronics, [AN5276 Rev. 6 — Antenna design for ST25R3916/16B and related devices](https://www.st.com/resource/en/application_note/dm00591454-antenna-design-for-st25r3916-stmicroelectronics.pdf). Use for antenna electrical parameters, Q factor, matching network and receive-path limits.
+- STMicroelectronics, [AN5240 Rev. 5 — Layout recommendations for ST25R3916/16B and related devices](https://www.st.com/resource/en/application_note/an5240-layout-recommendations-for-the-design-of-boards-with-the-st25r391616b-1717b-18-and-2020b-devices-stmicroelectronics.pdf). Use for RF layout, differential RFO/RFI routing, matching-network placement, and ground-return continuity.
+- STMicroelectronics, [ST25R3916B product and documentation page](https://www.st.com/en/nfc/st25r3916b.html). Source for the latest datasheet, errata, layout notes, and firmware documentation.
+- Texas Instruments, [SN74HC138 product page and datasheet](https://www.ti.com/product/SN74HC138). Source for decoder logic levels, active-low outputs, enable behavior, and package options.
+- Worldsemi, [WS2812 family](https://www.world-semi.com/web/index.php?classid=302&lanstr=en&topclassid=16). Select the exact LED suffix and use its own datasheet for current, timing, footprint, and thermal limits.
