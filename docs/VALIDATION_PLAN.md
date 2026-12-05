@@ -1,6 +1,20 @@
 # LumiMate V2 — Validation Plan
 
-This plan separates design assumptions from measured results. Mark a test complete only after recording the test setup and result.
+This plan separates calculations/document reviews from measured first-article results. LumiMate V2 has one planned PCB fabrication; do not make separate one-coil or eight-coil PCB builds prerequisites. Complete the pre-fabrication gates below before sending the single board to manufacture. Mark a test complete only after recording the evidence.
+
+## Stage 0 — Pre-fabrication design verification
+
+- [ ] Confirm exact ESP32-S3 module variant, memory, antenna keepout, pin availability, and reference schematic.
+- [ ] Confirm exact NFC reader, clock/crystal network, supply rails, interface pins, and package footprint.
+- [ ] Review the complete 64-coil selector schematic, including every selected and unselected RF path.
+- [ ] Calculate antenna geometry/inductance from the actual board stack-up and copper geometry.
+- [ ] Calculate matching-network starting values using ST antenna guidance; document assumptions and tolerances.
+- [ ] Review parasitic capacitance, mutual coupling, inactive-coil suppression, switch voltage/current, gate drive, and decoder loading.
+- [ ] Complete LED worst-case current, power distribution, regulator, connector, copper-width, and thermal budgets.
+- [ ] Complete USB-C input, battery charging/protection, reverse-current, and rail sequencing review.
+- [ ] Verify every footprint against the manufacturer's package drawing and pin numbering.
+- [ ] Add practical test points, global disable, and safe rail-isolation provisions.
+- [ ] Independent schematic review and ERC/DRC review completed before PCBWay order.
 
 ## Stage 1 — Controller and power
 
@@ -10,14 +24,13 @@ This plan separates design assumptions from measured results. Mark a test comple
 - [ ] Measure idle and active current.
 - [ ] Check reset and recovery behavior.
 
-## Stage 2 — NFC and antennas
+## Stage 2 — NFC and antennas (single V2 board)
 
 - [ ] Read each tag repeatedly at every square.
 - [ ] Test tags with the final piece base and board surface.
 - [ ] Check neighboring-square cross-reads.
 - [ ] Measure read success across the complete 8×8 area.
-- [ ] Compare antenna scan orders.
-- [ ] Compare single-reader and two-reader behavior if both remain candidates.
+- [ ] Compare antenna scan orders and log per-square read performance.
 - [ ] Test the final piece material and any retention insert.
 - [ ] Confirm a missing or unreadable tag is reported clearly.
 
@@ -62,7 +75,7 @@ This plan separates design assumptions from measured results. Mark a test comple
 - [ ] BOM and manufacturer part numbers reviewed.
 - [ ] Gerber and drill outputs inspected.
 - [ ] Enclosure and board fit verified.
-- [ ] First article powered up with current-limited test equipment.
+- [ ] Single V2 first article powered up with current-limited test equipment.
 - [ ] Full-board validation completed.
 
 ## Test record
