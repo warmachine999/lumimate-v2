@@ -167,3 +167,5 @@ These external references are included for context only. LumiMate V2 is an indep
 - [PCB stack-up and manufacturing plan](docs/PCB_STACKUP_AND_MANUFACTURING.md)
 
 - [NFC mutual-coupling model](docs/NFC_COUPLING_MODEL.md)
+
+- [Software timing and board-state budget](docs/SOFTWARE_TIMING_AND_STATE.md)
