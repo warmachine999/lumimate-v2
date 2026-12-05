@@ -18,7 +18,7 @@
 |---|---|---|---|
 | NFC front-end | **STMicroelectronics ST25R3916B-AQET** | Selected | Active production part; UFQFPN-32, 5 × 5 mm; NFC-A/B/F/V reader support; SPI up to 10 Mbit/s; 27.12 MHz crystal oscillator; automatic antenna tuning and RF diagnostics |
 | Package | UFQFPN32, 5 × 5 mm, 0.5 mm pitch | Confirmed for -AQET | Use the exact AQET package, not the AQWT wettable-flank variant (NRND) |
-| Reader clock | 27.12 MHz crystal | Required; exact crystal PN pending oscillator review | ST specifies a 27.12 MHz quartz oscillator. Crystal load capacitance, ESR, drive level, and startup margin must be checked under AN6134 before exact PN and load capacitors are frozen |
+| Reader clock | 27.12 MHz crystal | Required; Abracon ABM10W-27.1200MHZ-8-D1X-T3 is the leading candidate, not yet released | The 8 pF version has 27.12 MHz frequency, ±10 ppm tolerance, ±20 ppm stability, 50 Ω ESR, and -40 to +85 °C range. These fit the AN6134 recommendation table (CL 4–10 pF, ESR ≤100 Ω, temperature shift ±20 ppm). Final load capacitors still depend on PCB/IC parasitics; AN6134 requires at least 5× ESRmax negative-resistance margin (≥250 Ω for this candidate), to be verified on the final oscillator layout |
 | Host interface | SPI | Selected | Shared SPI bus with dedicated CS, IRQ, reset/control as needed |
 
 **Why ST25R3916B:** it is a high-performance NFC reader with a documented multi-antenna switching application note (AN6121), antenna design note (AN5276), layout note (AN5240), single-ended matching note (AN5592), and crystal note (AN6134). This gives a much stronger engineering basis than choosing a generic reader module or PN532 for a custom 64-coil board.
@@ -121,7 +121,7 @@ These require actual load, geometry, or interface calculations before selecting 
 - NFC antenna spiral dimensions, trace width, spacing, layer, inductance, resistance, Q, and self-resonant frequency.
 - Final per-antenna matching network values and any damping resistor.
 - Final RF capacitor values and voltage ratings after the coil/antenna model is calculated.
-- 27.12 MHz crystal exact part number and load capacitors after AN6134 oscillator margin review.
+- 27.12 MHz crystal leading candidate: Abracon ABM10W-27.1200MHZ-8-D1X-T3 (8 pF, 50 Ω ESR); final load capacitors and oscillator margin remain open pending parasitic-capacitance calculation and negative-resistance verification under AN6134.
 - 5 V and 3.3 V regulator/charger/battery protection parts after the full power budget is calculated.
 - USB-C connector, ESD, fuse, and input-current strategy.
 - MicroSD socket and interface support components.
