@@ -50,7 +50,7 @@ For 64 antenna branches, the reference topology implies **256 × DMN10H700S and 
 ### 3.2 Gate-control supply
 
 - Candidate: **STMicroelectronics ST8R00WPUR**, DFN8 4 × 4 mm.
-- ST lists it as active and in volume production; adjustable 6–12 V output, input 4–6 V, up to 1 A.
+- ST lists it as active and in volume production; adjustable 6–12 V output, input 4–6 V; maximum output current is 0.5 A at 12 V (the 1 A rating applies at 6 V).
 - AN6121 specifically uses an ST8R00W-family boost supply to provide the elevated gate-control voltage for the RFO MOSFETs when using more than four antennas.
 - Set the gate-control rail according to the exact MOSFET gate requirements and AN6121 design. 12 V is the reference note's stated level for turning on the RFO NMOS path.
 - This rail is for RF switch gate control only. It is not the 5 V LED rail or the 3.3 V logic rail.
