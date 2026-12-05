@@ -29,6 +29,10 @@ The central idea is simple: **the physical board owns the game**. The ESP32-S3 s
 
 LumiMate V2 is a separate hardware/software generation from [LumiChess V1](https://github.com/warmachine999/lumichess-v1).
 
+## Engineering decision log
+
+The current NFC reader and 64-coil switching component decisions, quantities, source links, and unresolved engineering checks are recorded in [docs/NFC_DESIGN_DECISION.md](docs/NFC_DESIGN_DECISION.md). This is an engineering checkpoint, not a claim that the 64-channel RF system has already been physically validated.
+
 ## Planned system architecture
 
 ~~~mermaid
