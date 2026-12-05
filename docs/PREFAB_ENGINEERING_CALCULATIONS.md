@@ -182,6 +182,38 @@ C_L=\frac{C_{L1}C_{L2}}{C_{L1}+C_{L2}}+C_S+C_{IC}
 
 The ST25R3916B datasheet does not provide a clearly stated XTI/XTO input capacitance in the material reviewed, and the actual PCB stray capacitance is not known until layout. Therefore, do not blindly populate two 10 pF capacitors. Calculate the pair from the actual parasitic estimate and verify oscillator start-up/stability. Place the crystal very close to XTI/XTO, use short symmetric routes, and keep high-speed/LED switching signals away.
 
+## 2.5.1 Antenna Q first-pass sanity check
+
+At 13.56 MHz, the 26 mm / 17.6 mm / four-turn geometry has:
+
+\[
+\omega L=2\pi(13.56\ MHz)(670\ nH)\approx57.1\ \Omega
+\]
+
+Using the approximate DC coil resistance of 0.286 Ω and two DMN10H700S RFO switches at 0.9 Ω each gives a simplified lower-bound series resistance:
+
+\[
+R_{series,DC\ model}=0.286+2(0.9)=2.086\ \Omega
+\]
+
+The corresponding simplified Q upper bound is:
+
+\[
+Q_{upper}\approx\frac{57.1}{2.086}=27.4
+\]
+
+This is only a first-pass upper bound: RF copper loss, proximity effect, FET RF resistance, feed traces, and other parasitics increase the effective resistance and reduce Q. The exact Q must be extracted using ST AN5276's antenna equivalent-circuit method.
+
+For a **project target Q of 20** (below the ST AN5276 maximum Q of 41 for NFC-A at 106 kbit/s), the equivalent target parallel resistance is:
+
+\[
+R_T=Q\omega L=20(57.1)=1.142\ k\Omega
+\]
+
+If the raw antenna-plus-switch Q were 27.4, the equivalent parallel resistance would be about1.564 kΩ. The damping resistor required to reduce it to Q20 would be approximately4.24 kΩ. If raw Q were25, the estimate would be5.71 kΩ; if raw Q were22, it would be12.57 kΩ.
+
+This wide range proves that **the Q-damping resistor cannot be frozen from the current geometry estimate**. If the actual undamped Q is already below20, a resistor cannot increase it; the antenna/switch loss must be improved or the target Q lowered. The final RQ and matching network must come from the measured/extracted antenna model in ST's matching tool.
+
 ## 2.6 Crystal load-capacitor first-pass calculation
 
 Leading crystal candidate: **Abracon ABM10W-27.1200MHZ-8-D1X-T3**:
