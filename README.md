@@ -165,3 +165,5 @@ These external references are included for context only. LumiMate V2 is an indep
 - [ESP32-S3 pin map](docs/ESP32_PIN_MAP.md)
 
 - [PCB stack-up and manufacturing plan](docs/PCB_STACKUP_AND_MANUFACTURING.md)
+
+- [NFC mutual-coupling model](docs/NFC_COUPLING_MODEL.md)
