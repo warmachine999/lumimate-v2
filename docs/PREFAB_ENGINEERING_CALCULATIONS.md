@@ -76,7 +76,7 @@ C=\frac{1}{(2\pi f)^2L}
 | 4 | 665 nH | 207.3 pF |
 | 5 | 1,038 nH | 132.7 pF |
 
-Four turns is a reasonable geometry candidate for the next detailed antenna model, not a frozen design choice. The final turn count depends on achievable trace width/spacing, measured Q, resistance, self-resonant frequency, and the reader's required matching target.
+Four turns is a reasonable geometry candidate for the next detailed antenna model, not a frozen design choice. Its 665 nH first-pass estimate lies inside ST AN5276's stated 200–1500 nH target range for NFC reader loop antennas. The final turn count depends on achievable trace width/spacing, measured Q, resistance, self-resonant frequency, and the reader's required matching target. ST AN5276 also requires the undamped antenna Q to be high enough that it can be reduced with a damping resistor; for NFC-A at 106 kbit/s, it derives a maximum system Q of 41.
 
 ### 2.4 Required antenna model inputs still open
 
@@ -89,7 +89,7 @@ Four turns is a reasonable geometry candidate for the next detailed antenna mode
 - Nearby tag dimensions, piece materials, board cover thickness, and coil-to-tag spacing.
 - Actual antenna impedance at 13.56 MHz and target Q.
 
-ST explicitly says there should be no copper planes above, below, or surrounding an inductive antenna region. The 64-coil board therefore needs an intentional all-layer copper/plane keepout strategy under the antenna windows. This creates a major routing and placement constraint and must be solved before schematic/PCB release.
+Layout note: ST AN2972 gives a strict no-plane-above/below/surrounding rule for its dynamic-tag antenna use case. For LumiMate's reader coils, the directly applicable ST AN5276 says to place the magnetic loop far from electronics and large ground planes that harm the RF field; ST AN6121's six-antenna prototype also uses a double-sided board with grounded copper islands. Do not blindly apply the tag-antenna rule as an absolute reader-coil rule. Instead, model the exact 64-coil stack-up, nearby copper, switch components, and ground islands using AN5276/AN5240 guidance. Antenna keepouts and routing corridors must be decided from that analysis before PCB release.
 
 ## 2.5 Reader crystal candidate check
 
