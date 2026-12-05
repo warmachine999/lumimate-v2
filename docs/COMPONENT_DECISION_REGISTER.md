@@ -28,7 +28,7 @@ These are functional placeholders, not final manufacturer part numbers:
 
 1. ESP32-S3 controller/module.
 2. USB-C receptacle and programming interface.
-3. NFC reader front-end block — **do not finalize the IC yet**.
+3. NFC reader front-end: **ST25R3916B is the selected design candidate** for the one-reader architecture. Exact package, support circuit, and final release status remain subject to datasheet, errata, and footprint review.
 4. Antenna-selection/switching block — **do not choose a generic mux yet**.
 5. 64 antenna coil locations/coil symbols, one for each square; the physical spiral artwork is a PCB-layout task.
 6. External NFC tag specification for the pieces — tags are not mounted on the main PCB.
@@ -42,7 +42,7 @@ The next KiCad pass will turn each placeholder into an exact library symbol and 
 ## 3. Not finalized — do not order or lock these yet
 
 - Exact ESP32-S3 module variant and footprint.
-- NFC front-end IC and reader count (one reader versus two readers).
+- Final release approval of the ST25R3916B implementation after full datasheet, errata, package, and support-circuit review.
 - Whether the NFC front end remains PN532 or changes to a reader with a documented multi-antenna design.
 - 64-coil antenna switching topology and exact switch/multiplexer parts.
 - Matching network for each coil and how it is placed/switched.
@@ -134,7 +134,7 @@ The final design must be tested in the actual mechanical stack. A metal insert m
 | 00 — Architecture baseline | System architecture and this decision register | Complete |
 | 01 — KiCad library pass | Exact symbols, footprints, and datasheets for confirmed parts | Not started |
 | 02 — Controller and USB | ESP32-S3 module, USB-C programming, reset/boot, and power plan | Not started |
-| 03 — NFC front-end decision | ST25R3916B preferred for prototype; one-reader / 64-coil hierarchical control selected; RF branch awaits prototype | In progress |
+| 03 — NFC front-end decision | ST25R3916B selected design candidate; one-reader / 64-coil hierarchical control; complete RF branch review required before fabrication | In progress |
 | 04 — Full NFC design review | Complete 64-channel schematic, antenna calculations, switch analysis, and design-for-debug provisions | Not started |
 | 05 — LED and storage | LED/driver and MicroSD circuits with current and signal-integrity budgets | Not started |
 | 06 — Complete schematic | All blocks connected; ERC and independent pin-by-pin review | Not started |
