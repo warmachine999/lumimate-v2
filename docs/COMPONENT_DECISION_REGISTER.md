@@ -14,7 +14,7 @@ This file is the source of truth for component-level decisions. It separates con
 | Board | 8 × 8 grid | Confirmed design target |
 | Square pitch | 36 mm × 36 mm | Confirmed mechanical target |
 | Playing area | 288 mm × 288 mm | Derived from 8 × 36 mm; not the final outer PCB dimension |
-| Piece identification | NXP NTAG213 NFC-A / Type 2 inlay under each piece | Tag family selected; inlay dimensions depend on piece base |
+| Piece identification | NXP NTAG213 NFC-A / Type 2 inlay under each piece | Tag family selected; 32 tags for a standard chess set, up to 64 only if custom-game physical piece count requires it; inlay dimensions depend on piece base |
 | Antenna array | 64 PCB loop antennas, one per square | Concept confirmed; geometry and tuning are open |
 | Board lighting | 64 × WS2812B-MINI-V6 (3535) with SN74AHCT125PWR buffer candidate | Parts selected; 5 V current budget and thermal design remain open |
 | Storage | MicroSD | Function confirmed; socket and interface are open |
