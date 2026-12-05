@@ -360,11 +360,11 @@ A 7-byte UID requires two ISO 14443-A cascade levels. A simplified raw exchange 
 Use **5 ms per antenna as a conservative initial firmware timing budget**, not as a guaranteed datasheet timing:
 
 \[
-64\times4\ ms=256\ ms
+64\times5\ ms=320\ ms
 \]
 
 \[
-f_{full\ board}=1/0.256\approx3.91\ Hz
+f_{full\ board}=1/0.320\approx3.13\ Hz
 \]
 
 | Budget per antenna | Full 64-coil sweep | Approximate full-board update rate |
