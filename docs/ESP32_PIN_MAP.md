@@ -16,12 +16,12 @@ For the ESP32-S3-WROOM-1-N16R8:
 
 | Function | ESP32 GPIO | Notes |
 |---|---:|---|
-| NFC antenna address A0 | GPIO4 | AHCT decoder address input |
-| NFC antenna address A1 | GPIO5 | AHCT decoder address input |
-| NFC antenna address A2 | GPIO6 | AHCT decoder address input |
-| NFC antenna address A3 | GPIO7 | AHCT decoder address input |
-| NFC antenna address A4 | GPIO8 | AHCT decoder address input |
-| NFC antenna address A5 | GPIO9 | AHCT decoder address input |
+| NFC antenna address A0 | GPIO4 | AAHCT decoder address input |
+| NFC antenna address A1 | GPIO5 | AAHCT decoder address input |
+| NFC antenna address A2 | GPIO6 | AAHCT decoder address input |
+| NFC antenna address A3 | GPIO7 | AAHCT decoder address input |
+| NFC antenna address A4 | GPIO8 | AAHCT decoder address input |
+| NFC antenna address A5 | GPIO9 | AAHCT decoder address input |
 | WS2812B LED data | GPIO10 | One serial chain, 5 V AHCT125 buffer |
 | Shared SPI MOSI | GPIO11 | ST25R3916B + MicroSD |
 | Shared SPI SCK | GPIO12 | ST25R3916B + MicroSD |
@@ -60,7 +60,7 @@ For the ESP32-S3-WROOM-1-N16R8:
 Before schematic freeze:
 1. Verify every selected GPIO against the exact KiCad symbol and module datasheet revision.
 2. Check boot strap levels with every connected peripheral powered and unpowered.
-3. Confirm the 5 V AHCT138 input VIH is met by 3.3 V ESP32 outputs.
+3. Confirm the 5 V AAHCT138 input VIH is met by 3.3 V ESP32 outputs.
 4. Confirm GPIO18's reset pull-down holds the HCT tree disabled.
 5. Confirm SPI sharing and ST25R3916B errata workaround in firmware.
 6. Confirm the LED data buffer is high impedance or low during reset.
