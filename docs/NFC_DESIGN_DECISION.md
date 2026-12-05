@@ -72,9 +72,9 @@ Candidate control logic:
 
 - AN6121 Rev. 2 explicitly lists ST25R3916B as supported.
 - AN6121 says each antenna is individually tuned and that unused antennas need isolation and grounding/suppression because switch parasitic capacitance can cause crosstalk.
-- The AN6121 published multiplexer example is six antennas. It does **not** demonstrate a 64-coil array.
-- ST warns that the boosted gate-control/cascade supply can load the RFO ports and cause losses.
-- Therefore, the one-reader/64-coil architecture is the selected design direction, but it is **not yet a proven 64-channel RF design**. Before PCB release, complete a full circuit review of switch parasitics, aggregate loading, coupling between adjacent coils, Q, gate drive, and the 64-branch physical layout.
+- The AN6121 hardware proof of concept uses six antennas. Its conclusion explicitly states that the approach can drive **up to 84 antennas depending on antenna dimensions**, and specifically mentions game boards and sorting tables. Therefore 64 is within ST's stated architecture range, but ST does not claim that every arbitrary 64-coil geometry is guaranteed.
+- ST warns that the boosted gate-control/cascade supply can load the RFO ports and cause losses. Unused antennas must also be isolated and suppressed to prevent parasitic fields and cross-reads.
+- Therefore, the one-reader/64-coil architecture is supported in principle by ST's published scaling statement, but LumiMate's exact 36 mm-pitch layout is not yet validated. Before PCB release, complete a full circuit review of switch parasitics, aggregate loading, adjacent-coil coupling, Q, gate drive, and the 64-branch physical layout.
 - A generic analog mux such as TI TMUX1208 is not approved in the direct RF path.
 
 ## 4. NFC piece tags
