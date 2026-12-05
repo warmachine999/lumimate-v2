@@ -92,7 +92,7 @@ ST AN6121 Rev. 2 (November 2025) directly applies to ST25R3916B and shows why th
 - ST uses an external boosted control supply for the RFO MOSFET gates when scaling beyond four antennas; the note also warns that the cascade supply loads the reader RFO ports and causes losses.
 - ST's published prototype is a six-antenna implementation, not proof that a 64-coil array will work without further RF engineering.
 
-**Important:** Do not interpret the 9-decoder tree as a validated 64-coil RF design. It solves the address/control-count problem. The antenna switch branch, boosted gate supply, RF loading, matching, and cross-coupling still require a one-coil and then an eight-coil prototype before scaling to 64.
+**Important:** Do not interpret the 9-decoder tree as a validated 64-coil RF design. It solves the address/control-count problem only. The antenna switch branch, boosted gate supply, RF loading, matching, and cross-coupling remain engineering risks that must be resolved on paper before the single V2 PCB is released. V2 is the one planned physical prototype; the design must not depend on printing separate one-coil or eight-coil boards.
 
 ### Parts reviewed for this decision
 
@@ -105,21 +105,25 @@ ST AN6121 Rev. 2 (November 2025) directly applies to ST25R3916B and shows why th
 
 The 85 pF typical on-capacitance of TMUX1208 corresponds to about 138 Ω capacitive reactance at 13.56 MHz. That is a significant shunt load for a tuned antenna network, so its 65 MHz bandwidth headline is not enough to qualify it for this job.
 
-### NFC decision gate
+### NFC decision gate — single-board constraint
 
-Prototype in this order: one ST25R3916B reader + one tuned coil; then two coils; then one complete eight-coil bank using the decoder and switching branch. Measure resonance, read reliability, adjacent-square cross-reading, and the effect of inactive coils. Only after the eight-coil test passes should the design expand to all 64 coils.
+V2 is the one planned physical prototype. Do not make a second or third PCB a prerequisite. Before release, complete a paper-and-tool design review of the full 64-channel circuit using the ST reference topology, current datasheets, antenna calculations, the actual PCB stack-up, and an explicit parasitic/coupling risk review. Use the one V2 board to validate the complete system after fabrication.
+
+Design-for-debug provisions are mandatory where practical: accessible reader SPI/IRQ test points; global antenna disable; observable decoder address/enable signals; measurement pads around the RF matching network; DNI/alternative tuning footprints where they do not compromise RF behavior; and a safe way to isolate the LED rail from logic during bring-up. These provisions do not replace RF engineering or guarantee that every tuning issue can be corrected without a re-spin.
+
+The one-board release gate must include: (1) antenna geometry and inductance estimate for all 64 identical cells; (2) matching-network calculations from ST's antenna design guidance; (3) a complete selected/unselected coil switch analysis; (4) estimated aggregate parasitic capacitance and mutual coupling; (5) checks of MOSFET voltage, current, gate drive, and switching timing; (6) decoder output loading and driver margins; and (7) documented worst-case power/thermal analysis. Any unresolved item is a release risk, not a test plan that assumes another PCB.
 
 ## 5. Antenna design and validation rule
 
 An antenna generator can provide a starting spiral, but it cannot guarantee a working NFC antenna on the finished board. Final performance depends on measured coil inductance, parasitic capacitance, matching components, PCB stack-up, nearby copper, the board surface, the tag, and the piece materials.
 
-For every antenna prototype, record:
+Before PCB release, calculate or document:
 - spiral dimensions, trace width, spacing, layer, and via details;
-- measured inductance and resistance;
+- estimated inductance and resistance from the selected geometry and stack-up, plus the method/tool used;
 - matching-component values;
-- resonance/matching result around 13.56 MHz;
-- read range and repeatability with the final tag and board surface;
-- cross-reading of adjacent squares and leakage from unselected antennas.
+- calculated matching values and tuning provision around 13.56 MHz;
+- expected read geometry and a clearly identified first-article measurement procedure with the final tag and board surface;
+- a coupling/cross-read risk analysis for adjacent squares and inactive antennas, plus first-article acceptance criteria.
 
 The final design must be tested in the actual mechanical stack. A metal insert must remain an open question until the piece is tested with the tag.
 
@@ -131,11 +135,11 @@ The final design must be tested in the actual mechanical stack. A metal insert m
 | 01 — KiCad library pass | Exact symbols, footprints, and datasheets for confirmed parts | Not started |
 | 02 — Controller and USB | ESP32-S3 module, USB-C programming, reset/boot, and power plan | Not started |
 | 03 — NFC front-end decision | ST25R3916B preferred for prototype; one-reader / 64-coil hierarchical control selected; RF branch awaits prototype | In progress |
-| 04 — One-coil proof | One antenna, its matching network, and one selector channel tested | Not started |
-| 05 — 64-coil system | Validated scan topology expanded to the complete 8 × 8 array | Not started |
-| 06 — LED and storage | LED/driver and MicroSD circuitry added and tested | Not started |
-| 07 — Complete schematic | All blocks connected; ERC reviewed | Not started |
-| 08 — PCB layout | Placement, antenna geometry, routing, power distribution, and DRC | Not started |
-| 09 — Manufacturing package | BOM, Gerbers, drill, pick-and-place, and revision-matched documentation | Not started |
+| 04 — Full NFC design review | Complete 64-channel schematic, antenna calculations, switch analysis, and design-for-debug provisions | Not started |
+| 05 — LED and storage | LED/driver and MicroSD circuits with current and signal-integrity budgets | Not started |
+| 06 — Complete schematic | All blocks connected; ERC and independent pin-by-pin review | Not started |
+| 07 — PCB layout | Placement, antenna geometry, stack-up, routing, power distribution, and DRC | Not started |
+| 08 — Pre-fabrication audit | Datasheet/footprint audit, calculations, Gerbers, drill, BOM, and assembly review | Not started |
+| 09 — Single V2 first-article validation | Bring-up and full-board test on the one manufactured prototype | Not started |
 
-Every accepted checkpoint should be committed to GitHub with the KiCad project files, the updated decision register, and a short validation note. Never silently replace a selected part or pin assignment; record the change and its reason.
+Every accepted checkpoint should be committed to GitHub with the KiCad project files, the updated decision register, and a short verification note. V2 has one planned PCB fabrication; no checkpoint may assume a separate test-board order. Never silently replace a selected part or pin assignment; record the change and its reason.
