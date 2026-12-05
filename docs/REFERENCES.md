@@ -28,3 +28,11 @@ Consult each source's reuse terms before rehosting or redistributing the origina
 - STMicroelectronics, [ST25R3916B product and documentation page](https://www.st.com/en/nfc/st25r3916b.html). Source for the latest datasheet, errata, layout notes, and firmware documentation.
 - Texas Instruments, [SN74HC138 product page and datasheet](https://www.ti.com/product/SN74HC138). Source for decoder logic levels, active-low outputs, enable behavior, and package options.
 - Worldsemi, [WS2812 family](https://www.world-semi.com/web/index.php?classid=302&lanstr=en&topclassid=16). Select the exact LED suffix and use its own datasheet for current, timing, footprint, and thermal limits.
+
+
+## Additional pre-fabrication calculation references
+
+- STMicroelectronics, [AN2972 Rev. 10 — How to design an antenna for dynamic NFC tags](https://www.st.com/resource/en/application_note/an2972-how-to-design-an-antenna-for-dynamic-nfc-tags-stmicroelectronics.pdf). Its square-loop inductance equation and PCB antenna keepout/layout guidance are used as a first-pass geometry reference; the reader antenna still requires ST25R-specific matching.
+- STMicroelectronics, [AN6134 Rev. 1 — Guidelines for crystal oscillator design on ST25 NFC readers](https://www.st.com/resource/en/application_note/an6134-guidelines-for-crystal-oscillator-design-on-st25-nfc-readers-stmicroelectronics.pdf). Use for load capacitance, ESR, drive level, negative-resistance margin, frequency tolerance, and crystal placement.
+- Abracon, [ABM10W crystal series datasheet](https://abracon.com/datasheets/ABM10W.pdf). Leading 27.12 MHz candidate: ABM10W-27.1200MHZ-8-D1X-T3; confirm exact ordering code and current availability before BOM release.
+- STMicroelectronics, [ES0649 Rev. 1 — ST25R3916B device limitations](https://www.st.com/resource/en/errata_sheet/es0649-st25r3916b-st25r3917b-st25r3919b-and-st25r3920b-device-limitations-stmicroelectronics.pdf). Firmware must implement the documented SPI interrupt-status read workaround: drive MOSI low after the interrupt-status register address bits.
