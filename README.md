@@ -139,6 +139,7 @@ This repository is the V2 design and development home. The architecture and PCB 
 ## Project documents
 
 - [System architecture](docs/ARCHITECTURE.md)
+- [Component decision register](docs/COMPONENT_DECISION_REGISTER.md)
 - [PCB design requirements](docs/PCB_DESIGN.md)
 - [Validation plan](docs/VALIDATION_PLAN.md)
 - [External reference images and credits](docs/REFERENCES.md)
