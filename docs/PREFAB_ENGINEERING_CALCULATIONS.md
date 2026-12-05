@@ -1,0 +1,177 @@
+# LumiMate V2 — Pre-fabrication Engineering Calculations
+
+**Status:** Preliminary calculation checkpoint. Not a fabrication release.  
+**Prototype constraint:** One V2 PCB is planned. No separate one-coil or eight-coil PCB is assumed.  
+**Rule:** Every numeric result below identifies its assumptions. Estimated values are not measured RF performance.
+
+## 1. Fixed system geometry
+
+| Parameter | Value | Basis |
+|---|---:|---|
+| Board grid | 8 × 8 | Project requirement |
+| Number of squares / reader coils | 64 | 8 × 8 |
+| Square pitch | 36 mm | Project mechanical target |
+| Active playing-area width | 288 mm | 8 × 36 mm |
+| Active playing-area area | 82,944 mm² | 288 × 288 |
+| Provisional coil outer envelope | 32 × 32 mm | Design study only |
+| Clearance between adjacent 32 mm coil envelopes | 4 mm | 36 − 32 |
+| Coil-envelope margin to each square-cell edge | 2 mm | (36 − 32) / 2 |
+
+The 288 mm value is the active grid, not the final PCB outline. Connectors, edge margins, mounting holes, and enclosure clearances are additional.
+
+## 2. NFC antenna first-pass calculation
+
+### 2.1 Manufacturer formula
+
+ST AN2972 Rev. 10 gives the square-loop estimate:
+
+\[
+L_{ant}=K_1\mu_0N^2\frac{d}{1+K_2p}
+\]
+
+For a square spiral:
+- \(K_1=2.34\)
+- \(K_2=2.75\)
+- \(d=(d_{out}+d_{in})/2\)
+- \(p=(d_{out}-d_{in})/(d_{out}+d_{in})\)
+- \(\mu_0=4\pi\times10^{-7}\ H/m\)
+- \(N\) is the number of complete turns.
+
+This is a first-pass self-inductance estimate. It does not replace the ST antenna-design tool or a measured impedance model. Trace width, spacing, copper thickness, substrate, parasitic capacitance, nearby copper, and the assembled mechanical environment must still be included.
+
+### 2.2 Provisional geometry
+
+For a 32 mm outer dimension and an 18 mm inner opening:
+
+\[
+d=(32+18)/2=25\ mm=0.025\ m
+\]
+
+\[
+p=(32-18)/(32+18)=0.28
+\]
+
+For four turns:
+
+\[
+L_{ant}=2.34(4\pi\times10^{-7})(4^2)
+\frac{0.025}{1+2.75(0.28)}
+\approx 665\ nH
+\]
+
+The ideal isolated LC capacitance that would resonate this estimated inductance at 13.56 MHz is:
+
+\[
+C=\frac{1}{(2\pi f)^2L}
+\approx 207\ pF
+\]
+
+**Important:** 207 pF is an idealized resonance reference, not the final LumiMate matching capacitor value. The ST25R3916B differential network includes EMC filtering, matching, receive-path capacitive division, and Q adjustment. Final values must be calculated from the measured/estimated complex antenna impedance with ST's matching workflow.
+
+### 2.3 Turn-count sensitivity at the same 32 mm / 18 mm geometry
+
+| Turns | Estimated self-inductance | Ideal isolated LC capacitance at 13.56 MHz |
+|---:|---:|---:|
+| 3 | 374 nH | 368.5 pF |
+| 4 | 665 nH | 207.3 pF |
+| 5 | 1,038 nH | 132.7 pF |
+
+Four turns is a reasonable geometry candidate for the next detailed antenna model, not a frozen design choice. The final turn count depends on achievable trace width/spacing, measured Q, resistance, self-resonant frequency, and the reader's required matching target.
+
+### 2.4 Required antenna model inputs still open
+
+- Exact PCB stack-up, substrate thickness and dielectric constant.
+- Copper thickness for the antenna layer.
+- Trace width and turn-to-turn spacing.
+- Whether antenna is on the top layer only and exact feed geometry.
+- Coil DC resistance and AC loss at 13.56 MHz.
+- Self-resonant frequency and equivalent stray capacitance.
+- Nearby tag dimensions, piece materials, board cover thickness, and coil-to-tag spacing.
+- Actual antenna impedance at 13.56 MHz and target Q.
+
+ST explicitly says there should be no copper planes above, below, or surrounding an inductive antenna region. The 64-coil board therefore needs an intentional all-layer copper/plane keepout strategy under the antenna windows. This creates a major routing and placement constraint and must be solved before schematic/PCB release.
+
+## 3. NFC reader and selector arithmetic
+
+| Item | Calculation | Result |
+|---|---|---:|
+| Reader IC | One ST25R3916B-AQET | 1 |
+| Antenna branches | 8 × 8 | 64 |
+| RFO switch MOSFETs | 4 per branch × 64 | 256 DMN10H700S |
+| Branch control MOSFETs | 1 per branch × 64 | 64 IRLML2030TRPbF |
+| Total branch MOSFETs | 5 × 64 | 320 |
+| Decoder tree | 1 root + 8 child decoders | 9 SN74HC138 |
+| Address bits | 3 bank bits + 3 local bits | 6 GPIOs |
+| Branch R1 reference positions | 1 per branch | 64 |
+| Branch R2 reference positions | 1 per branch | 64 |
+| Branch C1/C4 reference positions | 2 per branch | 128 |
+
+The 620 kΩ, 8.2 kΩ, and 180 pF values are copied from the ST AN6121 reference branch for topology accounting only. They are not approved as final values for the LumiMate coil.
+
+The SN74HC138 has active-low selected outputs. In the AN6121 branch, the control MOSFET Q4 pulls the RFO switch gates low when its control input is high; when Q4 is off, the C+ rail can raise the RFO switch gates. This suggests an active-low branch select is compatible with the HC138 output, but the exact transistor pin-level net and safe default state must be proven in the final schematic.
+
+A hierarchical decoder must be wired so the root output enables exactly one child decoder, and that child enables exactly one branch. All branches must be disabled while address bits change. Check decoder enable truth tables and transistor polarity in a logic simulation or truth table before routing.
+
+## 4. ST scalability evidence and remaining RF proof
+
+ST AN6121 Rev. 2:
+- demonstrates a six-antenna hardware proof of concept;
+- states in its conclusion that the approach can drive up to 84 antennas depending on antenna dimensions;
+- specifically identifies game boards and sorting/sorting-table applications;
+- requires each antenna to be individually tuned and unused antennas to be isolated/suppressed;
+- warns that the boosted gate-control/cascade supply loads the reader RFO ports and causes losses.
+
+Therefore, 64 is within ST's stated architecture range. This does **not** certify LumiMate's exact 64-coil layout. The 32 mm / 18 mm geometry, all 64 branches, coil-to-coil coupling, switch parasitics, boost rail, matching, and PCB routing still need full verification.
+
+## 5. LED arithmetic
+
+For 64 WS2812B-MINI-V6 LEDs at the manufacturer-listed 12 mA per color channel:
+
+\[
+I_{LED,max}=64\times3\times12mA=2.304A
+\]
+
+\[
+P_{LED,max}=5V\times2.304A=11.52W
+\]
+
+This is the theoretical full-white channel maximum before MCU, NFC, storage, regulator losses, and wiring losses. It is not a recommended everyday brightness level. Firmware current/brightness limiting is required unless the entire 5 V distribution and input source are designed for the full load.
+
+Illustrative single-cell battery input requirement for the LED load alone, assuming 90% conversion efficiency:
+
+- At 3.7 V battery voltage: \(11.52/(3.7\times0.90)\approx3.46A\).
+- At 3.0 V battery voltage: \(11.52/(3.0\times0.90)\approx4.27A\).
+
+These are calculations, not a selected battery or regulator design. They show why the battery, protection, connector, copper, thermal, and charging architecture must be selected together.
+
+## 6. Board-size and placement risks
+
+- 64 × 32 mm antenna envelopes fit within the 36 mm pitch with 4 mm between adjacent envelopes.
+- Only 2 mm remains between each coil envelope and its cell boundary.
+- The switch branch contains five SOT-23 MOSFETs plus resistor/capacitor positions per square. It cannot be assumed to fit in the 4 mm inter-coil corridor.
+- Components, planes, and routing beneath/above antenna windows can alter the magnetic field. The design needs an antenna-window placement strategy before the PCB is considered routable.
+- A four-layer stack-up is only a candidate. Do not lock it until the all-layer antenna keepouts, internal routing, RF return path, power distribution, and mechanical construction are reviewed together.
+
+## 7. What is not yet mathematically closed
+
+The following cannot be truthfully marked complete from current project information:
+1. Final coil inductance, resistance, Q, and self-resonant frequency.
+2. Final matching/EMC/receive-divider component values.
+3. Exact crystal and load-capacitor selection after AN6134 oscillator margin checks.
+4. Full NFC switch loss, parasitic loading, and mutual-coupling model for all 64 positions.
+5. Complete USB-C/battery/charger/5 V/3.3 V power budget and thermal calculations.
+6. Copper widths, via counts, connector current ratings, and thermal rise.
+7. Exact GPIO assignments after module boot-strapping and bus conflicts are checked.
+8. MicroSD socket, ESD, and interface timing.
+9. PCB stack-up and antenna keepout-compatible placement/routing.
+
+These are explicit open engineering gates, not silently assumed values.
+
+## 8. References
+
+- ST AN6121 Rev. 2 — https://www.st.com/resource/en/application_note/an6121-how-to-implement-an-nfc-coil-multiplexer-for-multiantenna-switching-stmicroelectronics.pdf
+- ST AN2972 Rev. 10 — https://www.st.com/resource/en/application_note/an2972-how-to-design-an-antenna-for-dynamic-nfc-tags-stmicroelectronics.pdf
+- ST AN5276 Rev. 6 — https://www.st.com/resource/en/application_note/dm00591454-antenna-design-for-st25r3916-stmicroelectronics.pdf
+- ST AN5592 Rev. 1 — https://www.st.com/resource/en/application_note/dm00755008-st25r-single-ended-antenna-matching-stmicroelectronics.pdf
+- ST25R3916B — https://www.st.com/en/nfc/st25r3916b.html
+- Worldsemi WS2812 family — https://www.world-semi.com/web/index.php?classid=302&lanstr=en&topclassid=16
