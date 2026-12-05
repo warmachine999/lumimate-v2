@@ -113,6 +113,18 @@ Design-for-debug provisions are mandatory where practical: accessible reader SPI
 
 The one-board release gate must include: (1) antenna geometry and inductance estimate for all 64 identical cells; (2) matching-network calculations from ST's antenna design guidance; (3) a complete selected/unselected coil switch analysis; (4) estimated aggregate parasitic capacitance and mutual coupling; (5) checks of MOSFET voltage, current, gate drive, and switching timing; (6) decoder output loading and driver margins; and (7) documented worst-case power/thermal analysis. Any unresolved item is a release risk, not a test plan that assumes another PCB.
 
+## 4.2 Power and LED research — preliminary, not final selections
+
+The power tree must be sized from a written worst-case budget, not from typical current.
+
+- Espressif's ESP32-S3 hardware schematic checklist recommends a 3.3 V supply capable of at least 500 mA and calls for local decoupling and input protection. Treat 500 mA as the controller supply design floor, not the complete board budget.
+- Worldsemi lists WS2812B-MINI-X1-V6 (3535 package) at 12 mA per color channel. At the stated channel maximum, 64 LEDs can draw up to 64 × 3 × 12 mA = **2.304 A at 5 V** for full-white output, before controller, NFC, storage, and conversion losses. Firmware brightness/current limiting is therefore required unless the 5 V system is designed for the full load.
+- TI TPS63070 is a buck-boost candidate with a stated 2 A boost output at VIN = 4 V and VOUT = 5 V. That is **not sufficient by itself** for the calculated 2.304 A all-white LED maximum. Do not assign it as the full LED-rail supply.
+- TI BQ24074 offers single-cell charging and power-path management, with programmable input-current limits up to 1.5 A and charge current up to 1.5 A. That does not establish that it can support the complete board load while charging; its input/current and thermal limits must be included in the power-tree analysis.
+- TI TPS61088-Q1 is a higher-current boost candidate, but its automotive qualification and switch-current rating do not automatically prove the required continuous 5 V output current or thermal performance on this PCB. It is not approved without a full datasheet-based calculation.
+
+**Current power direction:** separate the high-current 5 V LED distribution from the quiet 3.3 V logic/NFC supply, with controlled brightness and local bulk/decoupling. The final charger, boost/buck regulators, USB-C current mode, battery, protection, connector rating, copper width, and thermal design remain open until the complete operating modes and load budget are calculated.
+
 ## 5. Antenna design and validation rule
 
 An antenna generator can provide a starting spiral, but it cannot guarantee a working NFC antenna on the finished board. Final performance depends on measured coil inductance, parasitic capacitance, matching components, PCB stack-up, nearby copper, the board surface, the tag, and the piece materials.
