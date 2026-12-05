@@ -293,6 +293,60 @@ Espressif recommends at least a 500 mA-capable 3.3 V supply for ESP32-S3. The mo
 
 The USB-C PD path above does not solve battery charging. Battery chemistry, cell count, capacity, desired runtime, charge time, and whether the board must operate while charging are not specified in the current project baseline. Do not choose a charger, battery pack, or battery protection circuit until those requirements are settled. The one-board architecture can reserve a protected battery-input/power-path block, but it must not be treated as a completed design yet.
 
+## 5.1.1 RF gate-control boost calculation
+
+The ST8R00WPUR is powered from the 5 V rail and produces the high-voltage C+ rail used by the AN6121 antenna switches. The device input range is 4–6 V and output range is 6–12 V. ST's AN2627 reference circuit uses a 4.7 µH inductor and 10 µF ceramic input/output capacitors; it recommends an inductor capable of at least 3.5 A for the converter's full 1 A output capability.
+
+### 12 V feedback divider
+
+The ST8R00 feedback reference is nominally 1.22 V, with a 1.195–1.245 V range. For the standard divider:
+
+\[
+V_O=V_{FB}\left(1+\frac{R_{TOP}}{R_{BOT}}\right)
+\]
+
+Use **82 kΩ top / 10 kΩ bottom**, both 1% as the leading divider candidate:
+
+\[
+V_{O,nom}=1.22\left(1+\frac{82}{10}\right)=11.224\ V
+\]
+
+Including 1% resistor tolerance and the full VFB range:
+
+\[
+V_{O,min}\approx10.80\ V,\qquad V_{O,max}\approx11.66\ V
+\]
+
+This keeps the calculated output below the 12 V operating ceiling while providing a gate rail above the 5 V RFO supply. The final switch-FET VGS margin must still be checked at worst-case reader supply and output tolerance.
+
+### Boost output load estimate
+
+Using the AN6121 reference branch values, the unselected branch control path is approximately:
+
+\[
+I_{branch}\approx\frac{11.224}{620k+8.2k}=17.9\ \mu A
+\]
+
+For 63 unselected branches:
+
+\[
+I_{branches}\approx63\times17.9\ \mu A=1.13\ mA
+\]
+
+The 82 kΩ / 10 kΩ boost feedback divider adds approximately:
+
+\[
+I_{FBdiv}=\frac{11.224}{92k}=122\ \mu A
+\]
+
+So the first-pass C+ output load is about **1.25 mA**, excluding switching transients and leakage. ST lists approximately 10 mA typical no-load supply current, so a 20 mA 5 V input allowance is reasonable for this block pending measurement. The existing 50 mA small-load budget covers it.
+
+Leading support candidates:
+- Inductor: **Coilcraft XEL5050-472MEC**, 4.7 µH. It has 5.3 A saturation current at 20% inductance drop and 5.9 A RMS at 20 °C rise, above ST's 3.5 A recommendation at the 20% drop point.
+- Input and output capacitors: 10 µF X7R ceramic, with at least 10 V rating on the 5 V input and 25 V rating on the 11.2 V output. Confirm effective capacitance under DC bias and ripple/thermal behavior.
+- Feedback divider: 82 kΩ / 10 kΩ, 1%, subject to final feedback-current and tolerance review.
+- INH must never float. Tie it to VIN for always-on operation, or drive it from a defined logic signal if firmware-controlled shutdown is desired.
+
 ## 5.2 NFC scan-cycle software budget
 
 NFC-A at 106 kbit/s has a raw bit time of:
