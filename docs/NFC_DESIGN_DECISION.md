@@ -59,11 +59,11 @@ For 64 antenna branches, the reference topology implies **256 × DMN10H700S and 
 
 Candidate control logic:
 
-- **9 × TI SN74AAHCT138PWR**, TSSOP-16, 3-to-8 decoder, powered at 5 V so its output-high level can drive the IRLML2030 control gate above its 4.5 V characterized point. Its TTL-compatible inputs accept ESP32 3.3 V logic.
+- **9 × TI SN74AHCT138PWR**, TSSOP-16, 3-to-8 decoder, powered at 5 V so its output-high level can drive the IRLML2030 control gate above its 4.5 V characterized point. Its TTL-compatible inputs accept ESP32 3.3 V logic.
 - One root decoder selects one of eight banks.
 - Eight child decoders each select one of eight coils in their bank.
 - Six ESP32-S3 address GPIOs provide the 3-bit bank address and 3-bit local address.
-- The SN74AAHCT138 is powered from 5 V; its TTL-compatible inputs accept the ESP32-S3's 3.3 V address signals, while its 5 V output high provides a fully specified drive level for the IRLML2030TRPbF branch-control MOSFET. Its selected output is active-low. The final schematic must retain a defined high default on every SW+ control node and verify the transistor polarity.
+- The SN74AHCT138 is powered from 5 V; its TTL-compatible inputs accept the ESP32-S3's 3.3 V address signals, while its 5 V output high provides a fully specified drive level for the IRLML2030TRPbF branch-control MOSFET. Its selected output is active-low. The final schematic must retain a defined high default on every SW+ control node and verify the transistor polarity.
 - Use the decoder enable inputs to implement a global antenna-disable state. During every address change: disable all decoder outputs, change the address, wait for logic/RF switching to settle, then enable the selected branch.
 - Add a defined pull-up on each SW+ / Q4 gate node (47 kΩ is a starting value) so an unpowered or high-impedance decoder cannot leave the branch-control MOSFET floating. Pull the root decoder's active-high global enable low at reset so all child decoders remain disabled.
 - The HC138 is logic selection only. It is not an RF switch and does not carry the 13.56 MHz antenna signal.
@@ -106,7 +106,7 @@ Use NTAG213 inlays with an antenna sized for the actual piece base. The final in
 | 27.12 MHz clock | Crystal matching AN6134 requirements | 1 | Exact PN pending |
 | RF series/ground switch FETs | DMN10H700S | 256 | ST AN6121 Figure 7 part |
 | RF branch control FET | IRLML2030TRPbF | 64 | ST AN6121 Figure 7 part |
-| 3-to-8 decoder | SN74AAHCT138PWR | 9 | Selected control-tree candidate |
+| 3-to-8 decoder | SN74AHCT138PWR | 9 | Selected control-tree candidate |
 | RF gate boost | ST8R00WPUR | 1 | Selected candidate; calculate C+ rail and supply network |
 | RF branch resistors | 620 kΩ and 8.2 kΩ | 64 each | AN6121 reference values; confirm in final branch review |
 | RF branch capacitors | 180 pF C0G/NP0 | 128 positions | AN6121 reference values; final values must be calculated |
@@ -153,7 +153,7 @@ No separate test PCB is assumed. Before the one V2 PCB is sent to PCBWay, docume
 - ST AN5592 Rev. 1 — single-ended antenna matching and topology comparison: https://www.st.com/resource/en/application_note/dm00755008-st25r-single-ended-antenna-matching-stmicroelectronics.pdf
 - ST AN6134 Rev. 1 — crystal oscillator design: https://www.st.com/resource/en/application_note/an6134-guidelines-for-crystal-oscillator-design-on-st25-nfc-readers-stmicroelectronics.pdf
 - STSW-ST25R004 — antenna matching calculation/simulation tool: https://www.st.com/en/embedded-software/stsw-st25r004.html
-- TI SN74AAHCT138: https://www.ti.com/product/SN74AAHCT138
+- TI SN74AHCT138: https://www.ti.com/product/SN74AHCT138
 - TI SN74AHCT125: https://www.ti.com/product/SN74AHCT125
 - Diodes Inc. DMN10H700S: https://www.diodes.com/part/view/DMN10H700S
 - Infineon IRLML2030: https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlml2030-datasheet-en.pdf
