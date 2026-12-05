@@ -204,6 +204,63 @@ Illustrative single-cell battery input requirement for the LED load alone, assum
 
 These are calculations, not a selected battery or regulator design. They show why the battery, protection, connector, copper, thermal, and charging architecture must be selected together.
 
+## 5.1 Preliminary power-tree calculation
+
+### Load budget
+
+| Load | Design basis | 5 V input contribution |
+|---|---|---:|
+| 64 RGB LEDs | 2.304 A at full-white maximum | 2.304 A |
+| 3.3 V logic rail | 1.0 A output, 90% assumed conversion efficiency | 0.733 A |
+| NFC reader, HCT decoders, LED buffer, RF gate boost and small-load allowance | Preliminary allowance | 0.050 A |
+| **Calculated subtotal** | | **3.087 A** |
+| **25% design margin** | 3.087 × 1.25 | **3.859 A** |
+
+**Preliminary 5 V rail target: 4.0 A continuous.** This is a design target, not a claim that the PCB copper or connector is already sized for it.
+
+At 4.0 A, the 5 V rail delivers 20 W. Assuming 90% conversion efficiency, the input power is about 22.2 W. A 9 V / 3 A USB-C PD contract supplies 27 W, leaving approximately 4.8 W of source-side margin. A basic 5 V / 3 A USB-C source provides only 15 W and cannot support the full-white LED maximum plus the logic budget with margin.
+
+### Candidate USB-C power path
+
+- USB-C PD sink controller candidate: **STUSB4500QTR**, configured for a 9 V / 3 A profile. It is an autonomous sink controller, not a battery charger.
+- 5 V main buck candidate: **TI TPS543620RPYR**, 4–18 V input, 6 A synchronous buck, configured for 5 V.
+- 3.3 V logic buck candidate: **TI TPS62162DSGR**, 1 A synchronous buck, 5 V input to 3.3 V output.
+- 12 V RF gate-control boost candidate: **ST8R00WPUR**, fed from the 5 V rail.
+
+These are promising candidates, not yet released BOM items. The final schematic must include the manufacturer's complete input/output capacitor, bootstrap, feedback, enable, power-good, thermal-pad, and protection requirements.
+
+### 5 V buck first-pass values
+
+For the TPS543620 at 9 V input, 5 V output, 4.1 A design load, 1 MHz switching, and a 30% inductor-ripple target:
+
+\[
+L=\frac{V_{IN}-V_{OUT}}{I_{OUT}K_{IND}}\times
+\frac{V_{OUT}}{V_{IN}f_{SW}}
+\approx1.81\ \mu H
+\]
+
+The TI 5 V application table recommends 2.2 µH for its 6 A design at 1 MHz. With 2.2 µH:
+
+\[
+\Delta I_L\approx1.01\ A_{p-p}
+\]
+
+\[
+I_{L,peak}\approx4.1+1.01/2=4.61\ A
+\]
+
+A candidate inductor is **Coilcraft XEL5050-222MEC**, 2.2 µH, 9.0 A RMS rating at 20 °C rise, and 6.9 A saturation current at 20% inductance drop. Its 10% drop current is 4.3 A, so inductance begins to fall slightly at the calculated 4.61 A peak; the 20% drop point remains above the normal peak. The inductor must still be checked against the regulator's current limit, temperature rise, and actual layout.
+
+For a full LED load step of 2.304 A and a 3% 5 V droop allowance (150 mV), TI's transient-capacitance equation gives approximately 24.4 µF minimum. Its load-step-down equation gives approximately 6.4 µF, and its example loop-stability estimate gives approximately 14.1 µF. The load-step-up calculation is the governing one. Use **at least 100 µF effective output capacitance as a preliminary target**, plus distributed local capacitance near LED groups; select actual capacitors only after DC-bias derating, ripple-current, ESR, startup, and loop-stability checks.
+
+### 3.3 V rail
+
+Espressif recommends at least a 500 mA-capable 3.3 V supply for ESP32-S3. The module datasheet lists Wi-Fi transmit peak current up to 355 mA under its specified test conditions. A 1 A 3.3 V buck therefore provides useful headroom for the ESP32-S3, MicroSD, and low-voltage support logic. The ST25R3916B and HCT decoder tree are planned on 5 V, so they are not included in the 3.3 V current budget.
+
+### Battery status
+
+The USB-C PD path above does not solve battery charging. Battery chemistry, cell count, capacity, desired runtime, charge time, and whether the board must operate while charging are not specified in the current project baseline. Do not choose a charger, battery pack, or battery protection circuit until those requirements are settled. The one-board architecture can reserve a protected battery-input/power-path block, but it must not be treated as a completed design yet.
+
 ## 6. Board-size and placement risks
 
 - 64 × 32 mm antenna envelopes fit within the 36 mm pitch with 4 mm between adjacent envelopes.
