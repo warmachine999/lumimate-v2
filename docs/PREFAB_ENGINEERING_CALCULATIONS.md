@@ -293,6 +293,36 @@ Espressif recommends at least a 500 mA-capable 3.3 V supply for ESP32-S3. The mo
 
 The USB-C PD path above does not solve battery charging. Battery chemistry, cell count, capacity, desired runtime, charge time, and whether the board must operate while charging are not specified in the current project baseline. Do not choose a charger, battery pack, or battery protection circuit until those requirements are settled. The one-board architecture can reserve a protected battery-input/power-path block, but it must not be treated as a completed design yet.
 
+## 5.2 NFC scan-cycle software budget
+
+NFC-A at 106 kbit/s has a raw bit time of:
+
+\[
+t_{bit}=1/106000\approx9.434\ \mu s
+\]
+
+A 7-byte UID requires two ISO 14443-A cascade levels. A simplified raw exchange estimate for REQA/ATQA plus two anticollision/select levels is approximately 183 transmitted/received bits, or about 1.73 ms of raw bit time. This excludes parity/framing details, frame-delay times, reader command overhead, RF settling, software scheduling, and timeout handling.
+
+Use **4 ms per antenna as an initial firmware timing budget**, not as a guaranteed datasheet timing:
+
+\[
+64\times4\ ms=256\ ms
+\]
+
+\[
+f_{full\ board}=1/0.256\approx3.91\ Hz
+\]
+
+| Budget per antenna | Full 64-coil sweep | Approximate full-board update rate |
+|---:|---:|---:|
+| 3 ms | 192 ms | 5.21 Hz |
+| 4 ms | 256 ms | 3.91 Hz |
+| 5 ms | 320 ms | 3.13 Hz |
+
+The 4 ms target is a reasonable first software target for a chessboard because piece placement changes do not require video-rate sensing. Firmware should timestamp each square, reject transient reads, and prioritize re-scanning squares that changed. If real tag transactions or empty-square timeouts exceed the budget, the scan rate must be adjusted from measurements.
+
+A resonator's amplitude ring-down time constant is approximately \(\tau=Q/(\pi f)\). At 13.56 MHz and the NFC-A 106 kbit/s maximum-Q limit of 41, \(5\tau\approx4.8\ \mu s\). This suggests a few microseconds of RF settling can be a starting point, but switch transient behavior and field recovery must be checked on the complete branch network.
+
 ## 6. Board-size and placement risks
 
 - The leading 26 mm coil envelope leaves a 5 mm border in each 36 mm cell and a 10 mm gap between neighboring coil envelopes.
