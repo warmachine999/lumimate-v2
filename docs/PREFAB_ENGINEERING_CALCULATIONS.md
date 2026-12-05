@@ -160,7 +160,7 @@ The ST25R3916B datasheet does not provide a clearly stated XTI/XTO input capacit
 | RFO switch MOSFETs | 4 per branch × 64 | 256 DMN10H700S |
 | Branch control MOSFETs | 1 per branch × 64 | 64 IRLML2030TRPbF |
 | Total branch MOSFETs | 5 × 64 | 320 |
-| Decoder tree | 1 root + 8 child decoders | 9 SN74HC138 |
+| Decoder tree | 1 root + 8 child decoders | 9 SN74HCT138 |
 | Address bits | 3 bank bits + 3 local bits | 6 GPIOs |
 | Branch R1 reference positions | 1 per branch | 64 |
 | Branch R2 reference positions | 1 per branch | 64 |
@@ -168,9 +168,9 @@ The ST25R3916B datasheet does not provide a clearly stated XTI/XTO input capacit
 
 The 620 kΩ, 8.2 kΩ, and 180 pF values are copied from the ST AN6121 reference branch for topology accounting only. They are not approved as final values for the LumiMate coil.
 
-The SN74HC138 has active-low selected outputs. In the AN6121 branch, the control MOSFET Q4 pulls the RFO switch gates low when its control input is high; when Q4 is off, the C+ rail can raise the RFO switch gates. This suggests an active-low branch select is compatible with the HC138 output, but the exact transistor pin-level net and safe default state must be proven in the final schematic.
+The SN74HCT138 has active-low selected outputs. In the AN6121 branch, the control MOSFET Q4 pulls the RFO switch gates low when its control input is high; when Q4 is off, the C+ rail can raise the RFO switch gates. This suggests an active-low branch select is compatible with the HC138 output, but the exact transistor pin-level net and safe default state must be proven in the final schematic.
 
-A hierarchical decoder must be wired so the root output enables exactly one child decoder, and that child enables exactly one branch. All branches must be disabled while address bits change. Check decoder enable truth tables and transistor polarity in a logic simulation or truth table before routing.
+A hierarchical decoder must be wired so the root output enables exactly one child decoder, and that child enables exactly one branch. Use the root decoder's active-high G1 input as the global disable: pull it low at reset, change address bits while disabled, then enable it. Each child uses one active-low enable from the root and its other active-low enable tied low; child G1 is tied high. Use a 47 kΩ pull-up from each SW+ / Q4 gate node to 5 V as a starting value, so an unpowered/high-impedance decoder cannot leave Q4 floating. The selected low output then turns Q4 off; the unselected high outputs turn Q4 on and pull the RF switch gates low. Verify this polarity against the actual AN6121 transistor pin wiring before routing.
 
 ## 4. ST scalability evidence and remaining RF proof
 
