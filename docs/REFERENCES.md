@@ -26,7 +26,7 @@ Consult each source's reuse terms before rehosting or redistributing the origina
 - STMicroelectronics, [AN5276 Rev. 6 — Antenna design for ST25R3916/16B and related devices](https://www.st.com/resource/en/application_note/dm00591454-antenna-design-for-st25r3916-stmicroelectronics.pdf). Use for antenna electrical parameters, Q factor, matching network and receive-path limits.
 - STMicroelectronics, [AN5240 Rev. 5 — Layout recommendations for ST25R3916/16B and related devices](https://www.st.com/resource/en/application_note/an5240-layout-recommendations-for-the-design-of-boards-with-the-st25r391616b-1717b-18-and-2020b-devices-stmicroelectronics.pdf). Use for RF layout, differential RFO/RFI routing, matching-network placement, and ground-return continuity.
 - STMicroelectronics, [ST25R3916B product and documentation page](https://www.st.com/en/nfc/st25r3916b.html). Source for the latest datasheet, errata, layout notes, and firmware documentation.
-- Texas Instruments, [SN74HC138 product page and datasheet](https://www.ti.com/product/SN74HC138). Source for decoder logic levels, active-low outputs, enable behavior, and package options.
+- Texas Instruments, [SN74AHCT138 product page and datasheet](https://www.ti.com/product/SN74AHCT138). Source for TTL-compatible 3.3 V inputs at 5 V supply, active-low outputs, enable behavior, and package options.
 - Worldsemi, [WS2812 family](https://www.world-semi.com/web/index.php?classid=302&lanstr=en&topclassid=16). Select the exact LED suffix and use its own datasheet for current, timing, footprint, and thermal limits.
 
 
@@ -37,7 +37,9 @@ Consult each source's reuse terms before rehosting or redistributing the origina
 - Abracon, [ABM10W crystal series datasheet](https://abracon.com/datasheets/ABM10W.pdf). Leading 27.12 MHz candidate: ABM10W-27.1200MHZ-8-D1X-T3; confirm exact ordering code and current availability before BOM release.
 - STMicroelectronics, [ES0649 Rev. 1 — ST25R3916B device limitations](https://www.st.com/resource/en/errata_sheet/es0649-st25r3916b-st25r3917b-st25r3919b-and-st25r3920b-device-limitations-stmicroelectronics.pdf). Firmware must implement the documented SPI interrupt-status read workaround: drive MOSI low after the interrupt-status register address bits.
 
-- STMicroelectronics, [STUSB4500 standalone USB PD sink controller](https://www.st.com/en/interfaces-and-transceivers/stusb4500.html).
+- Texas Instruments, [TUSB320LAI Type-C CC controller](https://www.ti.com/product/TUSB320LAI) — use in sink mode to detect default / 1.5 A / 3 A source-current advertisement; no PD voltage negotiation.
+- Texas Instruments, [BQ25792 buck-boost battery charger](https://www.ti.com/product/BQ25792) — 5 V input-compatible, 1–4 cell charger with NVDC power path and battery supplement.
+- STMicroelectronics, [ST8R00 boost converter](https://www.st.com/en/power-management/st8r00.html) — dedicated 4–6 V input, 6–12 V output switch-gate supply; not the main power rail.
 - Texas Instruments, [TPS543620 4–18 V input, 6 A synchronous buck converter](https://www.ti.com/product/TPS543620).
 - Texas Instruments, [TPS62162 3–17 V input, 1 A step-down converter](https://www.ti.com/product/TPS62162).
 - Coilcraft, [XEL5050-222MEC 2.2 µH power inductor](https://www.coilcraft.com/en-us/products/power/high-voltage-inductors/xel/xel5050/xel5050-222/).
