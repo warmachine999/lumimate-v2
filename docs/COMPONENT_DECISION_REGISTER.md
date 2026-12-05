@@ -135,3 +135,13 @@ Every accepted checkpoint should be committed to GitHub with the KiCad project f
 ## 10. Current exact-part checkpoint
 
 The detailed, sourced NFC component list is maintained in [NFC_DESIGN_DECISION.md](NFC_DESIGN_DECISION.md). The current selected reader is ST25R3916B-AQET. The current 64-channel RF reference branch is ST AN6121 Figure 7: 4 × DMN10H700S plus 1 × IRLML2030TRPbF per antenna. For 64 antennas this is 256 × DMN10H700S and 64 × IRLML2030TRPbF, plus per-antenna matching and switch components. The 9 × SN74HCT138PWR tree is the digital one-of-64 control candidate, not an RF mux. The ST8R00WPUR is the gate-control boost candidate. See the detailed document for exact caveats and pre-fabrication checks.
+
+
+## USB-C and removable storage candidates
+
+- USB-C receptacle: **GCT USB4105-GF-A**, 16-pin USB 2.0 top-mount, 5 A VBUS contact rating. Candidate for 9 V / 3 A PD input.
+- USB data ESD: **TI TPD2EUSB30DRTR** on D+ / D−. Do not connect a 5 V-only VBUS clamp directly to the 9 V PD VBUS rail.
+- MicroSD socket: **Molex 104031-0811**, push-pull 8-contact, 1.42 mm profile, card-detect switch, 0.5 A rating.
+- MicroSD ESD: **TI TPD4E05U06DQAR**, four low-capacitance channels for SPI signals. The part is active but TI currently lists it out of stock; confirm a source or select an equivalent before BOM freeze.
+
+These are candidates pending schematic-level pinout, protection, footprint, and sourcing checks. See docs/PREFAB_ENGINEERING_CALCULATIONS.md.
