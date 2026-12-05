@@ -327,12 +327,12 @@ These are calculations, not a selected battery or regulator design. They show wh
 
 **Preliminary 5 V rail target: 4.0 A continuous.** This is a design target, not a claim that the PCB copper or connector is already sized for it.
 
-At 4.0 A, the 5 V rail delivers 20 W. Assuming 90% conversion efficiency, the input power is about 22.2 W. A 9 V / 3 A USB-C PD contract supplies 27 W, leaving approximately 4.8 W of source-side margin. A basic 5 V / 3 A USB-C source provides only 15 W and cannot support the full-white LED maximum plus the logic budget with margin.
+At 4.0 A, the 5 V rail delivers 20 W. The fixed input is 5 V USB-C only. A 5 V / 3 A source provides at most 15 W before conversion losses; the 2S battery must supplement the system whenever load exceeds the detected USB source capability. Full-white LEDs plus logic cannot be promised from USB alone.
 
 ### Candidate USB-C power path
 
-- USB-C PD sink controller candidate: **STUSB4500QTR**, configured for a 9 V / 3 A profile. It is an autonomous sink controller, not a battery charger.
-- 5 V main buck candidate: **TI TPS543620RPYR**, 4–18 V input, 6 A synchronous buck, configured for 5 V.
+- USB-C Type-C current detector candidate: **TI TUSB320LAI**, sink mode; it detects default, 1.5 A and 3 A Type-C source current advertisements without requesting a higher voltage.
+- 5 V system buck candidate: **TI TPS543620RPYR**, 4–18 V input, 6 A synchronous buck, fed from the BQ25792 2S SYS rail.
 - 3.3 V logic buck candidate: **TI TPS62162DSGR**, 1 A synchronous buck, 5 V input to 3.3 V output.
 - 12 V RF gate-control boost candidate: **ST8R00WPUR**, fed from the 5 V rail.
 
@@ -340,18 +340,18 @@ These are promising candidates, not yet released BOM items. The final schematic 
 
 ### 5 V buck first-pass values
 
-For the TPS543620 at 9 V input, 5 V output, 4.1 A design load, 1 MHz switching, and a 30% inductor-ripple target:
+For the TPS543620 at 8.4 V maximum 2S SYS input, 5 V output, 4.1 A design load, 1 MHz switching, and a 30% inductor-ripple target:
 
 \[
 L=\frac{V_{IN}-V_{OUT}}{I_{OUT}K_{IND}}\times
 \frac{V_{OUT}}{V_{IN}f_{SW}}
-\approx1.81\ \mu H
+\approx1.64\ \mu H
 \]
 
 The TI 5 V application table recommends 2.2 µH for its 6 A design at 1 MHz. With 2.2 µH:
 
 \[
-\Delta I_L\approx1.01\ A_{p-p}
+\Delta I_L\approx0.92\ A_{p-p}
 \]
 
 \[
@@ -499,7 +499,7 @@ A resonator's amplitude ring-down time constant is approximately \(\tau=Q/(\pi f
 | MicroSD socket | Molex **104031-0811** | Push-pull, 8 contacts, 1.42 mm height, card-detect switch; rated 0.5 A. |
 | MicroSD signal ESD | TI **TPD4E05U06DQAR** | Four channels, 0.5 pF typical, 5.5 V working voltage; candidate for SPI SCK/MOSI/MISO/CS protection. TI currently lists this exact orderable device as ACTIVE but out of stock, so confirm sourcing or select a second-source equivalent before BOM freeze. |
 
-USB-C D+ and D− duplicate pins must be joined correctly at the receptacle. CC1/CC2 go to the STUSB4500QTR. VBUS pins and ground pins must all be tied as specified by the connector drawing. The USB data ESD part belongs close to the receptacle, with a short ground return. The MicroSD ESD array belongs close to the card socket.
+USB-C D+ and D− duplicate pins must be joined correctly at the receptacle. CC1/CC2 go to the TUSB320LAI; no USB-PD voltage negotiation is used. VBUS pins and ground pins must all be tied as specified by the connector drawing. The USB data ESD part belongs close to the receptacle, with a short ground return. The MicroSD ESD array belongs close to the card socket.
 
 The MicroSD uses SPI mode in the current pin plan, sharing SCK/MOSI/MISO with the ST25R3916B and using a separate CS. Start at 10 MHz or lower because the ST25R3916B SPI interface is specified up to 10 Mbit/s. Confirm that both devices release MISO when deselected and that the ST25R3916B interrupt-status errata workaround is observed.
 
@@ -556,3 +556,21 @@ These are explicit open engineering gates, not silently assumed values.
 - ST AN5592 Rev. 1 — https://www.st.com/resource/en/application_note/dm00755008-st25r-single-ended-antenna-matching-stmicroelectronics.pdf
 - ST25R3916B — https://www.st.com/en/nfc/st25r3916b.html
 - Worldsemi WS2812 family — https://www.world-semi.com/web/index.php?classid=302&lanstr=en&topclassid=16
+
+
+## 5.4 Corrected power architecture — fixed 5 V USB-C
+
+The earlier 9 V / 3 A USB-PD calculations are superseded. The user's fixed requirement is **5 V USB-C only**.
+
+Preferred path:
+- 5 V USB-C VBUS → input protection/current detection → **BQ25792** charger/power path.
+- Protected 2S battery → BQ25792 BAT/BATP.
+- BQ25792 SYS (2S system voltage) → **TPS543620** synchronous buck → regulated 5 V main rail.
+- **TUSB320LAI** detects Type-C default, 1.5 A or 3 A current advertisement; BQ25792 input dynamic power management enforces the source limit.
+- If the system load exceeds available USB power, BQ25792 battery supplement mode supplies the difference. If input power is sufficient, it powers the system and charges the battery.
+- ST8R00 remains a separate 5 V-to-approximately-11–12 V RF gate-rail boost.
+
+For 2S SYS between approximately 6.0 V and 8.4 V, the TPS543620 remains inside its 4–18 V input range. At 8.4 V input, 5 V output, 4.1 A, 1 MHz and 30% ripple target, the first-pass inductance is approximately 1.64 µH. A 2.2 µH candidate gives approximately 0.92 A peak-to-peak ripple at 8.4 V; verify the full input range, current limit, thermal rise and loop stability in the final design.
+
+A 5 V / 3 A USB source provides 15 W nominal before losses. The theoretical LED full-white load alone is 11.52 W. Firmware must limit LED brightness to the detected input budget and use battery supplement when necessary. Laptop ports may advertise less current than a power bank.
+
