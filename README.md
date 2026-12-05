@@ -161,3 +161,5 @@ These external references are included for context only. LumiMate V2 is an indep
 
 - [Pre-fabrication engineering calculations](docs/PREFAB_ENGINEERING_CALCULATIONS.md)
 - [Physical layout study](docs/PHYSICAL_LAYOUT_STUDY.md)
+
+- [ESP32-S3 pin map](docs/ESP32_PIN_MAP.md)
