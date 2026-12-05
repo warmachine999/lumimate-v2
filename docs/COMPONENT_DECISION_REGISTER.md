@@ -80,7 +80,7 @@ The detailed part list, quantities, manufacturer references, and pre-fabrication
 
 For 64 coils, the reference branch implies 256 × DMN10H700S, 64 × IRLML2030TRPbF, 128 RF capacitor positions, and 128 resistor positions. The reference R/C values are not automatically the final values for LumiMate's coil geometry.
 
-**Selected digital address tree:** 9 × TI **SN74HC138PWR** 3-to-8 decoders, one root plus eight child decoders. Six ESP32-S3 GPIO address bits select one of 64 outputs. The HC138 is digital control only, not an RF switch. Use decoder enable pins for a global disable and break-before-make scanning.
+**Selected digital address tree:** 9 × TI **SN74HCT138PWR** 3-to-8 decoders, one root plus eight child decoders. Six ESP32-S3 GPIO address bits select one of 64 outputs. The HC138 is digital control only, not an RF switch. Use decoder enable pins for a global disable and break-before-make scanning.
 
 **Other selected parts:** ESP32-S3-WROOM-1-N16R8 controller module; NXP NTAG213 inlays for the pieces; Worldsemi WS2812B-MINI-V6 3535 RGB LEDs; TI SN74AHCT125PWR 5 V LED data buffer candidate.
 
@@ -134,4 +134,4 @@ Every accepted checkpoint should be committed to GitHub with the KiCad project f
 
 ## 10. Current exact-part checkpoint
 
-The detailed, sourced NFC component list is maintained in [NFC_DESIGN_DECISION.md](NFC_DESIGN_DECISION.md). The current selected reader is ST25R3916B-AQET. The current 64-channel RF reference branch is ST AN6121 Figure 7: 4 × DMN10H700S plus 1 × IRLML2030TRPbF per antenna. For 64 antennas this is 256 × DMN10H700S and 64 × IRLML2030TRPbF, plus per-antenna matching and switch components. The 9 × SN74HC138PWR tree is the digital one-of-64 control candidate, not an RF mux. The ST8R00WPUR is the gate-control boost candidate. See the detailed document for exact caveats and pre-fabrication checks.
+The detailed, sourced NFC component list is maintained in [NFC_DESIGN_DECISION.md](NFC_DESIGN_DECISION.md). The current selected reader is ST25R3916B-AQET. The current 64-channel RF reference branch is ST AN6121 Figure 7: 4 × DMN10H700S plus 1 × IRLML2030TRPbF per antenna. For 64 antennas this is 256 × DMN10H700S and 64 × IRLML2030TRPbF, plus per-antenna matching and switch components. The 9 × SN74HCT138PWR tree is the digital one-of-64 control candidate, not an RF mux. The ST8R00WPUR is the gate-control boost candidate. See the detailed document for exact caveats and pre-fabrication checks.
