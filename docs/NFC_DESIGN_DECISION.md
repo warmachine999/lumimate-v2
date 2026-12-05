@@ -85,6 +85,7 @@ Candidate control logic:
 | Tag format | 13.56 MHz NFC Forum Type 2 / ISO/IEC 14443-A inlay | Selected |
 | UID | Manufacturer-programmed 7-byte UID | Suitable as a piece identifier |
 | Memory | 144 bytes user memory | Enough for a small optional piece record; board can use UID as the primary lookup key |
+| Tag quantity | 32 for a standard chess set; up to 64 if a supported custom game uses 64 physical pieces | Do not automatically order 64 tags just because the board has 64 antenna coils; the tag count follows the number of physical pieces |
 
 Use NTAG213 inlays with an antenna sized for the actual piece base. The final inlay dimensions and tag antenna must be chosen with the piece mechanical design. NTAG213's UID is an identifier, not a secure anti-cloning credential; this is acceptable for a chess-piece identity system unless anti-counterfeit security becomes a requirement. Avoid metal directly behind the tag antenna unless the final mechanical stack includes a suitable ferrite isolation layer and is validated.
 
