@@ -91,6 +91,35 @@ Four turns is a reasonable geometry candidate for the next detailed antenna mode
 
 ST explicitly says there should be no copper planes above, below, or surrounding an inductive antenna region. The 64-coil board therefore needs an intentional all-layer copper/plane keepout strategy under the antenna windows. This creates a major routing and placement constraint and must be solved before schematic/PCB release.
 
+## 2.5 Reader crystal candidate check
+
+Leading candidate: **Abracon ABM10W-27.1200MHZ-8-D1X-T3**.
+
+| Parameter | Candidate value | ST AN6134 recommendation | Result |
+|---|---:|---:|---|
+| Frequency | 27.12 MHz | 27.12 MHz | Match |
+| Load capacitance | 8 pF | 4–10 pF (8 pF typical) | Match |
+| ESR | 50 Ω max | 100 Ω max | Within limit |
+| Initial frequency tolerance | ±10 ppm | ±50 ppm preference range | Better than limit |
+| Temperature stability | ±20 ppm | ±20 ppm | At limit |
+| Operating temperature | −40 to +85 °C | Reader operating range must be considered | Candidate range; board thermal limit still matters |
+
+AN6134 requires negative resistance of at least five times the crystal's maximum ESR. For a 50 Ω maximum ESR, the oscillator should demonstrate at least:
+
+\[
+|R_{neg}| \ge 5\times50\Omega=250\Omega
+\]
+
+This is a circuit-level verification, not something that can be proven from the crystal datasheet alone.
+
+The external load capacitors are **not assigned yet**. ST AN6134 gives:
+
+\[
+C_L=\frac{C_{L1}C_{L2}}{C_{L1}+C_{L2}}+C_S+C_{IC}
+\]
+
+The ST25R3916B datasheet does not provide a clearly stated XTI/XTO input capacitance in the material reviewed, and the actual PCB stray capacitance is not known until layout. Therefore, do not blindly populate two 10 pF capacitors. Calculate the pair from the actual parasitic estimate and verify oscillator start-up/stability. Place the crystal very close to XTI/XTO, use short symmetric routes, and keep high-speed/LED switching signals away.
+
 ## 3. NFC reader and selector arithmetic
 
 | Item | Calculation | Result |
