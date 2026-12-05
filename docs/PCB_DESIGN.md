@@ -20,7 +20,7 @@ Plan the schematic and placement around these functional blocks:
 1. ESP32-S3 module and its required support circuitry.
 2. USB-C programming and power input.
 3. Regulated power rails for logic, NFC readers, storage, and LEDs.
-4. NFC reader interfaces and antenna-selection circuitry.
+4. One NFC reader front-end and antenna-selection circuitry.
 5. PCB antenna loops under the 64 board squares.
 6. RGB LED outputs and power distribution.
 7. MicroSD interface.
@@ -32,8 +32,10 @@ Plan the schematic and placement around these functional blocks:
 - Keep antenna geometry consistent square to square.
 - Make the antenna-to-tag distance as small and consistent as the mechanical design allows.
 - Evaluate neighboring antenna coupling and unintended tag reads.
-- Treat the two-reader scan pattern as a design experiment until measured on a physical prototype.
-- Include accessible test points or a test strategy for reader communication and antenna selection.
+- Current design direction: one ST25R3916B reader and a hierarchical 8 × 8 antenna-selection control tree. The 64-channel RF switching network remains a high-risk block until the complete schematic, matching, parasitics, and gate-drive margins have been reviewed.
+- Follow ST AN5240 for reader/matching layout and AN5276 for antenna design and matching workflow. Preserve the RF return path under the matching network and keep unrelated routing away from the antenna region.
+- Include accessible SPI/IRQ test points, decoder address/enable test points, a global antenna-disable provision, and RF measurement pads. Use optional tuning footprints only where they do not create harmful RF stubs or parasitics.
+- V2 is the one planned physical prototype. Finish calculations, datasheet checks, and independent schematic review before fabrication; do not depend on a second PCB for tuning.
 - Validate the final assembled board, including enclosure, playing surface, tags, and pieces.
 
 ## Piece materials
