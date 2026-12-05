@@ -338,7 +338,7 @@ The USB-C PD path above does not solve battery charging. Battery chemistry, cell
 
 ## 5.1.1 RF gate-control boost calculation
 
-The ST8R00WPUR is powered from the 5 V rail and produces the high-voltage C+ rail used by the AN6121 antenna switches. The device input range is 4–6 V and output range is 6–12 V. ST's AN2627 reference circuit uses a 4.7 µH inductor and 10 µF ceramic input/output capacitors; it recommends an inductor capable of at least 3.5 A for the converter's full 1 A output capability.
+The ST8R00WPUR is powered from the 5 V rail and produces the high-voltage C+ rail used by the AN6121 antenna switches. The device input range is 4–6 V and output range is 6–12 V. ST's AN2627 reference circuit uses a 4.7 µH inductor and 10 µF ceramic input/output capacitors; it recommends an inductor capable of at least 3.5 A. The datasheet output-current limit is 0.5 A at 12 V (1 A is available at 6 V); LumiMate's estimated C+ load is only about 1.25 mA.
 
 ### 12 V feedback divider
 
