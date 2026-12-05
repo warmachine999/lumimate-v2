@@ -212,6 +212,8 @@ R_T=Q\omega L=20(57.1)=1.142\ k\Omega
 
 If the raw antenna-plus-switch Q were 27.4, the equivalent parallel resistance would be about1.564 kΩ. The damping resistor required to reduce it to Q20 would be approximately4.24 kΩ. If raw Q were25, the estimate would be5.71 kΩ; if raw Q were22, it would be12.57 kΩ.
 
+ST AN5276's worked example also has an apparent internal inconsistency: its equation substitutes Q = 8 and obtains about 820 Ω, while nearby prose says the result adjusts Q to 20. Do not copy that example resistor value; use the explicit formula with the actual extracted antenna model and selected target Q.
+
 This wide range proves that **the Q-damping resistor cannot be frozen from the current geometry estimate**. If the actual undamped Q is already below20, a resistor cannot increase it; the antenna/switch loss must be improved or the target Q lowered. The final RQ and matching network must come from the measured/extracted antenna model in ST's matching tool.
 
 ## 2.6 Crystal load-capacitor first-pass calculation
