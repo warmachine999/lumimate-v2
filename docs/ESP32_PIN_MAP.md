@@ -16,7 +16,7 @@ For the ESP32-S3-WROOM-1-N16R8:
 
 | Function | ESP32 GPIO | Notes |
 |---|---:|---|
-| NFC antenna address A0 | GPIO4 | AAHCT decoder address input |
+| NFC antenna address A0 | GPIO4 | AHCT decoder address input |
 | NFC antenna address A1 | GPIO5 | AAHCT decoder address input |
 | NFC antenna address A2 | GPIO6 | AAHCT decoder address input |
 | NFC antenna address A3 | GPIO7 | AAHCT decoder address input |
@@ -33,8 +33,8 @@ For the ESP32-S3-WROOM-1-N16R8:
 | Root decoder global enable | GPIO18 | Active high; external pull-down keeps all branches disabled at reset |
 | USB D− | GPIO19 | Native USB |
 | USB D+ | GPIO20 | Native USB |
-| Optional I²C SDA | GPIO1 | For STUSB4500 configuration/monitoring and future power monitor |
-| Optional I²C SCL | GPIO2 | For STUSB4500 configuration/monitoring and future power monitor |
+| Optional I²C SDA | GPIO1 | Shared I²C for TUSB320LAI, BQ25792, and optional power monitor |
+| Optional I²C SCL | GPIO2 | Shared I²C for TUSB320LAI, BQ25792, and optional power monitor |
 | MicroSD card detect | GPIO21 | Optional; use socket switch with defined pull-up |
 
 ## 3. Bus plan
@@ -43,7 +43,7 @@ For the ESP32-S3-WROOM-1-N16R8:
 - Start with a conservative shared SPI clock no higher than 10 MHz because the ST25R3916B SPI interface is specified up to 10 Mbit/s. The SD card can be run at the same clock until a separate bus is justified.
 - Keep each chip-select inactive while the other device is selected.
 - Implement the ST25R3916B errata workaround for interrupt-status register reads: after sending the interrupt-status register address bits, keep MOSI low for the required read sequence.
-- Use the I²C pins only if the PD controller needs runtime configuration or status. The STUSB4500 can run autonomously from its programmed NVM profile; retain pads or a programming header for configuration.
+- Use GPIO1/GPIO2 as the shared I²C bus for TUSB320LAI Type-C current-mode status and BQ25792 charger/power-path configuration and telemetry. No USB-PD controller is planned: VBUS remains 5 V.
 
 ## 4. Reset and boot safety
 
@@ -61,7 +61,7 @@ Before schematic freeze:
 1. Verify every selected GPIO against the exact KiCad symbol and module datasheet revision.
 2. Check boot strap levels with every connected peripheral powered and unpowered.
 3. Confirm the 5 V AAHCT138 input VIH is met by 3.3 V ESP32 outputs.
-4. Confirm GPIO18's reset pull-down holds the HCT tree disabled.
+4. Confirm GPIO18's reset pull-down holds the AHCT tree disabled.
 5. Confirm SPI sharing and ST25R3916B errata workaround in firmware.
 6. Confirm the LED data buffer is high impedance or low during reset.
 7. Confirm the ESP32 module antenna keepout and USB routing.
