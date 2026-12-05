@@ -398,6 +398,28 @@ The MicroSD uses SPI mode in the current pin plan, sharing SCK/MOSI/MISO with th
 - Components, planes, and routing beneath/above antenna windows can alter the magnetic field. The design needs an antenna-window placement strategy before the PCB is considered routable.
 - A four-layer stack-up is only a candidate. Do not lock it until the all-layer antenna keepouts, internal routing, RF return path, power distribution, and mechanical construction are reviewed together.
 
+## 6.1 Stack-up and board-area check
+
+A 26 mm × 26 mm antenna window occupies:
+
+\[
+\frac{26\times26}{36\times36}=0.5216=52.16\%
+\]
+
+of each 36 mm × 36 mm cell. The remaining corridor fraction is approximately 47.84%. This supports starting with PCBWay's six-layer 1.6 mm, 1 oz stack-up using the **50% inner-layer residual-copper option** rather than the 70% option, provided the final ground/power fills achieve the required balance. The 50% choice must be confirmed with PCBWay after the actual keepout and copper-fill files are generated.
+
+A 288 mm active grid plus a 20 mm electronics edge zone and 5 mm perimeter margins gives a provisional outline:
+
+\[
+W=288+20+2(5)=318\ mm
+\]
+
+\[
+H=288+2(5)=298\ mm
+\]
+
+The 318 × 298 mm outline is within PCBWay's published maximum board dimensions. This is a floorplanning estimate; USB-C insertion clearance, SD-card access, mounting holes, and enclosure geometry may increase the final outline.
+
 ## 7. What is not yet mathematically closed
 
 The following cannot be truthfully marked complete from current project information:
