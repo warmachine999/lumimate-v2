@@ -54,6 +54,7 @@ NFC performance can change with nearby conductive materials. Before choosing a m
 Before ordering:
 - run ERC and DRC;
 - review all footprints and pin numbers against manufacturer datasheets;
+- complete a single-prototype design audit covering antenna calculations, all 64 switch branches, RF parasitics, decoder/driver loading, worst-case current, thermal limits, and accessible debug points;
 - verify connector orientation and mechanical clearances;
 - check antenna geometry and copper keepouts;
 - inspect copper zones and current paths;
