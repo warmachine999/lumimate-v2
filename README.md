@@ -31,7 +31,7 @@ LumiMate V2 is a separate hardware/software generation from [LumiChess V1](https
 
 ## Engineering decision log
 
-The current NFC reader and 64-coil switching component decisions, quantities, source links, and unresolved engineering checks are recorded in [docs/NFC_DESIGN_DECISION.md](docs/NFC_DESIGN_DECISION.md). This is an engineering checkpoint, not a claim that the 64-channel RF system has already been physically validated.
+The current NFC reader and 64-coil switching component decisions are recorded in [docs/NFC_DESIGN_DECISION.md](docs/NFC_DESIGN_DECISION.md). First-pass geometry, antenna, selector, and LED calculations are in [docs/PREFAB_ENGINEERING_CALCULATIONS.md](docs/PREFAB_ENGINEERING_CALCULATIONS.md). ST AN6121 Rev. 2 states that its multi-antenna approach can support up to 84 antennas depending on antenna dimensions; LumiMate's exact 64-coil geometry and PCB layout still require full engineering verification. These documents are design checkpoints, not a fabrication release.
 
 ## Planned system architecture
 
@@ -58,7 +58,7 @@ The browser may view the board, change settings, select a game, and send user ac
 | Main electronics | One custom PCB | Architecture decision |
 | Piece sensing | NFC tags in pieces | Under development |
 | Antennas | PCB traces under the squares | Under development |
-| Reader layout | Two-reader scan concept | Under evaluation |
+| Reader layout | One ST25R3916B reader with 64 individually switched coils | Engineering direction; full board verification pending |
 | Board grid | 8 × 8 | Planned |
 | Square pitch | 36 × 36 mm | Mechanical target |
 | Playing area | 288 × 288 mm | Derived target |
