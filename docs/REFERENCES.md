@@ -36,3 +36,9 @@ Consult each source's reuse terms before rehosting or redistributing the origina
 - STMicroelectronics, [AN6134 Rev. 1 — Guidelines for crystal oscillator design on ST25 NFC readers](https://www.st.com/resource/en/application_note/an6134-guidelines-for-crystal-oscillator-design-on-st25-nfc-readers-stmicroelectronics.pdf). Use for load capacitance, ESR, drive level, negative-resistance margin, frequency tolerance, and crystal placement.
 - Abracon, [ABM10W crystal series datasheet](https://abracon.com/datasheets/ABM10W.pdf). Leading 27.12 MHz candidate: ABM10W-27.1200MHZ-8-D1X-T3; confirm exact ordering code and current availability before BOM release.
 - STMicroelectronics, [ES0649 Rev. 1 — ST25R3916B device limitations](https://www.st.com/resource/en/errata_sheet/es0649-st25r3916b-st25r3917b-st25r3919b-and-st25r3920b-device-limitations-stmicroelectronics.pdf). Firmware must implement the documented SPI interrupt-status read workaround: drive MOSI low after the interrupt-status register address bits.
+
+- STMicroelectronics, [STUSB4500 standalone USB PD sink controller](https://www.st.com/en/interfaces-and-transceivers/stusb4500.html).
+- Texas Instruments, [TPS543620 4–18 V input, 6 A synchronous buck converter](https://www.ti.com/product/TPS543620).
+- Texas Instruments, [TPS62162 3–17 V input, 1 A step-down converter](https://www.ti.com/product/TPS62162).
+- Coilcraft, [XEL5050-222MEC 2.2 µH power inductor](https://www.coilcraft.com/en-us/products/power/high-voltage-inductors/xel/xel5050/xel5050-222/).
+- Texas Instruments, [SN74HCT138PWR 5 V TTL-input decoder](https://www.ti.com/product/SN74HCT138/part-details/SN74HCT138PWR).
