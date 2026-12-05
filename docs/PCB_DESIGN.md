@@ -32,7 +32,7 @@ Plan the schematic and placement around these functional blocks:
 - Keep antenna geometry consistent square to square.
 - Make the antenna-to-tag distance as small and consistent as the mechanical design allows.
 - Evaluate neighboring antenna coupling and unintended tag reads.
-- Current design direction: one ST25R3916B reader and a hierarchical 8 × 8 antenna-selection control tree. The 64-channel RF switching network remains a high-risk block until the complete schematic, matching, parasitics, and gate-drive margins have been reviewed.
+- Current design direction: one ST25R3916B-AQET reader, 64 differential coils, and the ST AN6121 Figure 7 differential switch branch, selected through nine SN74HC138 decoder candidates. The branch requires five MOSFETs per antenna (four DMN10H700S plus one IRLML2030TRPbF) and its own matching/tuning components. The 64-channel RF network remains a high-risk block until the full schematic, matching, parasitics, mutual coupling, boosted gate supply, and gate-drive margins have been reviewed. See docs/NFC_DESIGN_DECISION.md.
 - Follow ST AN5240 for reader/matching layout and AN5276 for antenna design and matching workflow. Preserve the RF return path under the matching network and keep unrelated routing away from the antenna region.
 - Include accessible SPI/IRQ test points, decoder address/enable test points, a global antenna-disable provision, and RF measurement pads. Use optional tuning footprints only where they do not create harmful RF stubs or parasitics.
 - V2 is the one planned physical prototype. Finish calculations, datasheet checks, and independent schematic review before fabrication; do not depend on a second PCB for tuning.
