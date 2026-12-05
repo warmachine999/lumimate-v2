@@ -8,15 +8,15 @@ This file is the source of truth for component-level decisions. It separates con
 
 | Item | Current decision | KiCad status |
 |---|---|---|
-| Main controller platform | ESP32-S3 | Add an MCU/module placeholder; exact module variant is still open |
+| Main controller platform | ESP32-S3-WROOM-1-N16R8 | Selected module; pin/keepout/thermal audit still required |
 | PCB architecture | One main custom PCB | Confirmed |
 | Programming connection | USB-C | Add connector placeholder; exact receptacle and USB implementation are open |
 | Board | 8 × 8 grid | Confirmed design target |
 | Square pitch | 36 mm × 36 mm | Confirmed mechanical target |
 | Playing area | 288 mm × 288 mm | Derived from 8 × 36 mm; not the final outer PCB dimension |
-| Piece identification | NFC tag under each piece | Concept confirmed; tag model is open |
+| Piece identification | NXP NTAG213 NFC-A / Type 2 inlay under each piece | Tag family selected; inlay dimensions depend on piece base |
 | Antenna array | 64 PCB loop antennas, one per square | Concept confirmed; geometry and tuning are open |
-| Board lighting | RGB lighting under the squares | Function confirmed; LED and driver parts are open |
+| Board lighting | 64 × WS2812B-MINI-V6 (3535) with SN74AHCT125PWR buffer candidate | Parts selected; 5 V current budget and thermal design remain open |
 | Storage | MicroSD | Function confirmed; socket and interface are open |
 | Games | Chess, checkers, and future custom games | Software direction confirmed |
 | Offline behavior | ESP32 owns board state and game calculations; browser is a display/control surface | Confirmed system requirement |
@@ -28,10 +28,10 @@ These are functional placeholders, not final manufacturer part numbers:
 
 1. ESP32-S3 controller/module.
 2. USB-C receptacle and programming interface.
-3. NFC reader front-end: **ST25R3916B is the selected design candidate** for the one-reader architecture. Exact package, support circuit, and final release status remain subject to datasheet, errata, and footprint review.
-4. Antenna-selection/switching block — **do not choose a generic mux yet**.
+3. NFC reader: **ST25R3916B-AQET** (active UFQFPN32 5×5 mm package) selected.
+4. Antenna switching: **ST AN6121 Rev. 2 Figure 7 differential switching module** selected as the reference topology; 64-channel scaling remains a major design-review item.
 5. 64 antenna coil locations/coil symbols, one for each square; the physical spiral artwork is a PCB-layout task.
-6. External NFC tag specification for the pieces — tags are not mounted on the main PCB.
+6. NXP NTAG213 inlays for the pieces — tags are not mounted on the main PCB.
 7. RGB LED/driver block.
 8. MicroSD socket/interface block.
 9. Power-input, protection, and regulated-rail blocks — exact rails and ratings depend on the selected reader, LEDs, and power source.
@@ -41,10 +41,9 @@ The next KiCad pass will turn each placeholder into an exact library symbol and 
 
 ## 3. Not finalized — do not order or lock these yet
 
-- Exact ESP32-S3 module variant and footprint.
 - Final release approval of the ST25R3916B implementation after full datasheet, errata, package, and support-circuit review.
-- Whether the NFC front end remains PN532 or changes to a reader with a documented multi-antenna design.
-- 64-coil antenna switching topology and exact switch/multiplexer parts.
+
+- Final antenna matching values and final validation of the 64-channel switching network.
 - Matching network for each coil and how it is placed/switched.
 - NFC tag family, dimensions, and piece construction.
 - Any metal insert or retention material inside the pieces.
@@ -155,3 +154,8 @@ The final design must be tested in the actual mechanical stack. A metal insert m
 | 09 — Single V2 first-article validation | Bring-up and full-board test on the one manufactured prototype | Not started |
 
 Every accepted checkpoint should be committed to GitHub with the KiCad project files, the updated decision register, and a short verification note. V2 has one planned PCB fabrication; no checkpoint may assume a separate test-board order. Never silently replace a selected part or pin assignment; record the change and its reason.
+
+
+## 10. Current exact-part checkpoint
+
+The detailed, sourced NFC component list is maintained in [NFC_DESIGN_DECISION.md](NFC_DESIGN_DECISION.md). The current selected reader is ST25R3916B-AQET. The current 64-channel RF reference branch is ST AN6121 Figure 7: 4 × DMN10H700S plus 1 × IRLML2030TRPbF per antenna. For 64 antennas this is 256 × DMN10H700S and 64 × IRLML2030TRPbF, plus per-antenna matching and switch components. The 9 × SN74HC138PWR tree is the digital one-of-64 control candidate, not an RF mux. The ST8R00WPUR is the gate-control boost candidate. See the detailed document for exact caveats and pre-fabrication checks.
