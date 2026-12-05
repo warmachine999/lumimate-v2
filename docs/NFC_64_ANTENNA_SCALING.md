@@ -19,7 +19,7 @@ Therefore, 64 antennas are within ST's stated theoretical range, but a 64-antenn
 - 64 repeated AN6121 antenna switch branches.
 - 64 individual matching networks.
 - Shared RF path and C+ gate rail.
-- Decoder tree selects exactly one branch.
+- Decoder tree selects exactly one branch. The current logic candidate is 9 × SN74AHCT138PWR: one root plus eight row decoders. The AHCT TTL input thresholds accept 3.3 V ESP32-S3 signals at a 5 V supply; active-low selected outputs are compatible with ST's SW+ LOW selection polarity, subject to the final transistor-level net review.
 - Each unused antenna is grounded/suppressed by its own switch element.
 
 Advantages:
