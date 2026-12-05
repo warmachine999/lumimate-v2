@@ -98,7 +98,7 @@ The power tree must be sized from a written worst-case budget, not from typical 
 - TI BQ24074 offers single-cell charging and power-path management, with programmable input-current limits up to 1.5 A and charge current up to 1.5 A. That does not establish that it can support the complete board load while charging; its input/current and thermal limits must be included in the power-tree analysis.
 - TI TPS61088-Q1 is a higher-current boost candidate, but its automotive qualification and switch-current rating do not automatically prove the required continuous 5 V output current or thermal performance on this PCB. It is not approved without a full datasheet-based calculation.
 
-**Power-path candidates after first-pass load calculation:** STUSB4500QTR USB-C PD sink configured for 9 V / 3 A; TI TPS543620RPYR 6 A synchronous buck for the 5 V / 4 A main rail; TI TPS62162DSGR 1 A buck for the 3.3 V logic rail; Coilcraft XEL5050-222MEC 2.2 µH main-buck inductor. The first-pass 5 V budget is 3.087 A including a 1 A 3.3 V rail and a 50 mA small-load allowance; with 25% margin this is 3.859 A, rounded to a 4 A target. This USB-C PD path is not a battery charger. Battery chemistry, cell count, capacity, runtime, charge time, and simultaneous operation/charging are still unspecified, so the battery/charger block remains open. See docs/PREFAB_ENGINEERING_CALCULATIONS.md for the calculation and assumptions.
+**Corrected power direction:** USB-C is fixed at 5 V only; do not use a 9 V/3 A PD contract. Preferred path candidate is TI BQ25792 for 5 V-input 2S battery charging and NVDC power-path/battery supplement, followed by TI TPS543620RPYR to regulate the BQ25792 SYS rail to 5 V. TI TUSB320LAI is the leading Type-C current-advertisement detector (default / 1.5 A / 3 A). Battery is a protected 2S pack with BMS, balancing and NTC; exact pack SKU remains open. See docs/POWER_ARCHITECTURE_USB5V.md.
 
 ## 5. Antenna design and validation rule
 
@@ -139,8 +139,8 @@ The detailed, sourced NFC component list is maintained in [NFC_DESIGN_DECISION.m
 
 ## USB-C and removable storage candidates
 
-- USB-C receptacle: **GCT USB4105-GF-A**, 16-pin USB 2.0 top-mount, 5 A VBUS contact rating. Candidate for 9 V / 3 A PD input.
-- USB data ESD: **TI TPD2EUSB30DRTR** on D+ / D−. Do not connect a 5 V-only VBUS clamp directly to the 9 V PD VBUS rail.
+- USB-C receptacle: **GCT USB4105-GF-A**, 16-pin USB 2.0 top-mount, 5 A VBUS contact rating. Candidate for 5 V-only USB-C input.
+- USB data ESD: **TI TPD2EUSB30DRTR** on D+ / D−. Keep VBUS protection rated for the actual 5 V input and foreseeable transients.
 - MicroSD socket: **Molex 104031-0811**, push-pull 8-contact, 1.42 mm profile, card-detect switch, 0.5 A rating.
 - MicroSD ESD: **TI TPD4E05U06DQAR**, four low-capacitance channels for SPI signals. The part is active but TI currently lists it out of stock; confirm a source or select an equivalent before BOM freeze.
 
@@ -151,6 +151,18 @@ These are candidates pending schematic-level pinout, protection, footprint, and 
 
 - Battery concept: protected 2S Li-ion pack, 7.4 V nominal / 8.4 V full, with integrated BMS, cell balancing, and temperature sensing.
 - Example sizing: 3 Ah pack (22.2 Wh nominal); 80% usable-energy estimate gives about 0.89 h at 20 W full load or 1.83 h at the 50%-LED study load.
-- Charger/power-path candidate: **TI BQ25792**, 1–4 cell buck-boost charger with 5 A charge capability and NVDC power path. Pair with STUSB4500 for USB-C PD negotiation.
+- Charger/power-path candidate: **TI BQ25792**, 1–4 cell buck-boost charger with 5 A charge capability and NVDC power path. Use TUSB320LAI to detect Type-C current advertisement; no USB-PD voltage negotiation is required.
 - Pack/BMS continuous rating should be at least 5 A; 6 A is the preferred margin target for the 2S example.
 - No battery SKU or charger circuit is approved until the user confirms an internal rechargeable battery and the pack's actual datasheet is selected.
+
+
+## Corrected 5 V USB-C and battery power path
+
+- USB-C input is **5 V only**. 9 V/12 V PD is explicitly excluded.
+- Preferred power-path charger: **TI BQ25792**, configured for a protected 2S battery. It supports 3.6–24 V input, 1–4 cell charging, NVDC power path and battery supplement mode.
+- Preferred 5 V system regulator: **TI TPS543620RPYR**, 6 A class buck from the 2S SYS rail.
+- Type-C current detection: **TI TUSB320LAI**, sink mode; detects default, 1.5 A or 3 A advertised Type-C current. Legacy USB-A cable behaviour must also be checked.
+- Battery: protected 2S pack with BMS, balancing and NTC; exact pack and capacity remain open.
+- The battery supplements the USB input if the board load exceeds the source limit. If the source has spare capacity, the charger uses it to charge the battery.
+- The ST8R00 remains only the RF switch gate-rail boost, not the main power supply.
+- See docs/POWER_ARCHITECTURE_USB5V.md for the corrected power path and current calculations.
