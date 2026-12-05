@@ -64,7 +64,7 @@ If the shared RF model fails, the fallback is Option B (11 six-antenna banks), n
 
 ## 5. Decoder logic correction
 
-The existing 9 × SN74HC138 decoder tree is digital selection logic only. It does not isolate RF. Keep a global antenna-disable signal and use break-before-make selection:
+The existing 9 × SN74AHCT138 decoder tree is digital selection logic only. It does not isolate RF. Keep a global antenna-disable signal and use break-before-make selection:
 1. Disable all branches.
 2. Change the decoder address.
 3. Allow gate and RF settling.
